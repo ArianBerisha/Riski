@@ -1,0 +1,40 @@
+# PL-TM-101 · B.1 — Reactor Cooling & Thermal Management
+
+**Status:** synthetic concept project, not an operating manual, certified design, safety analysis or prediction of real asset life. `engineering.html` opens Route B; `engineering.html?baseline=1` retains the previous nine-asset facility and its time projection. The project objective is to compare repair, resizing and operating choices at equal process duty without paying for savings by losing required function. No measured operating data, vendor curves, actual maintenance histories or lifecycle inventories have been supplied.
+
+## Controlled engineering sheets
+
+The Engineering documents tab renders DB (design basis), PD (process description), PFD, PID, EQ (equipment), LL (lines), IR (instruments), OP (operating philosophy), CP (control philosophy), AH (asset health), SC (scenarios and interventions), CB (calculation basis), SF (constraints) and SA (sustainability). All carry the project ID and revision. Registers show the current case; PFD entries and register rows open the corresponding technical object. The PFD describes function, not physical installation. Drawing positions/bends do not set hydraulic lengths. Junctions are defined by endpoints, not graphical crossings.
+
+## Topology and asset identities
+
+The jacket J-101 is thermally coupled to R-101; primary fluid leaves the jacket through ST-101, splits at SH-101 into parallel A/B trains, rejoins at DH-101, passes XV-103 and the primary side of HX-101, and returns via L-109. Each pump has an isolation and check valve. A normally inactive branch bypasses the pumps. EV-101 is a static pressure-compensation connection; relief, vent and drain stubs have no steady throughput or discharge model. A separate utility boundary flows CW-S → SH-201 → CV-201 → HX-101 → DH-201 → CW-R. No mixing or mass transfer across the exchanger. The utility bypass is closed. Tags represent conceptual functions; no safety device sizes, trip values, actuation sequences or proof claims are provided.
+
+`route-b/network.mjs` owns 24 equipment/boundary/valve objects, 26 directed lines and 15 instrument attachments. Each line defines endpoints, path, length, DN, assumed bore, material, nominal design envelope, insulation, roughness and lumped local K. 316L, 6 bar and 80 °C are synthetic label data, **not** allowable limits derived from a pressure code. Absolute operating pressure, local ratings, supports, individual fitting inventories and wall thickness are unknown. Condition values exist only for identified proxies; pressure loss is not evidence of corrosion, leakage or remaining thickness. No measured vibrations or seal data are fabricated.
+
+## Physics and basis (synthetic)
+
+* Constant water density 998 kg/m³, kinematic viscosity 10⁻⁶ m²/s and specific heat 4.18 kJ/(kg K). Q is m³/h, v = (Q/3600)/(πD²/4), Re = vD/ν. Line loss in kPa = (fL/D + ΣK)ρv²/2000. f = 64/Re in laminar flow; turbulent explicit approximation 0.25/[log10(ε/(3.7D)+5.74/Re^0.9)]², with interpolation from Re 2300 to 4000. ε = 0.000045 m. DN/1000 approximates the bore. L-109 enlargement changes both the calculation diameter and displayed nominal size. No phase change, free surface, transients, cavitation or pressure-surge model.
+* One active train at a time; bisection intersects the synthetic pressure-rise curve 140s²h − 0.021Q² kPa with active line, strainer and exchanger losses. `s` is speed ratio, `h` is pump condition index. Parallel pipes are modelled as duty/standby paths, not simultaneous two-pump operation. Inactive branches have zero through-flow, not zero absolute pressure. Pump intake power = (Q/3600)Δp/η in kW with pressure in kPa and η=0.52+0.22h. No motor or utility-plant efficiency map. Utility supply is imposed, not solved from a second pump curve.
+* Water-side heat balance, counterflow effectiveness/NTU. UA = 11h_HX kW/K. Cold supply 20 °C; 38 °C maximum hot-side inlet is an assumed performance envelope, not a process safety setpoint. Capacity = ε Cmin ΔTmax. Duty removed is the lesser of capacity and demand; any unmet duty stays visible. When limited, calculated stream temperatures are at the capacity-limited boundary, **not** a stable reactor temperature. No-flow temperatures are unknown. Reactor pressure, reactor temperature, level, relief adequacy and site safety validation are not calculated. Pipe heat leak and ambient loss are outside the model.
+
+## Operation, aging and decisions
+
+Ten cases: normal, increased/reduced demand, worn main pump, explicit reserve transfer, failure without transfer, fouled HX, limited utility, maintenance outage and isolated exchanger. The transfer case maintains circulation but loses required standby redundancy. No automatic successful start is inferred. Valve positions and two stopped-network cases are prescribed scenario fixtures, not a control-system solver.
+
+The inspected month is an age along a **held trajectory** starting with the selected intervention at month zero. It is not a new restoration applied every time the cursor moves. A, B, HX and L-109 indices decay from synthetic initial conditions. Pipe condition is a proxy, not a measured loss rate. No distribution or maintenance-event history is inferred. Pump overhaul resets a starting index; cleaning improves starting thermal and hydraulic condition; enlargement changes the equivalent bore and selected line's starting condition. The single-intervention cases are reference, speed reduction, HX cleaning, A overhaul, L-109 resizing and A replacement. Combination scheduling, deterioration of every valve and quantified standby refurbishment are outside this revision.
+
+`solver.mjs` produces the operating point. `lifecycle.mjs` scans in monthly increments for the **first** loss of a required function through model month 120. An unknown proof or unconfirmed standby makes a decision horizon unavailable. The threshold-age estimate and first constraint-crossing month are different quantities. Fixed-case horizons are not plant lifetime, probabilistic availability, remaining useful life distributions or an optimized future repair schedule.
+
+Hard gates: fixture proof, required reserve, flow ≥30 m³/h, capacity ≥demand, line velocity ≤3 m/s, condition above 0.4 and planned availability ≥99%. Scheduled availability uses the assumed 4,000 h duty budget less intervention downtime; not a random failure probability. Rank **only** feasible candidates on electricity at the same 4,000 operating hours, new material kg, planned outage h and service horizon. Show all nondominated alternatives rather than invent a utility weighting. Power reduction during failure is not an optimization benefit. No traceable CO₂e factor or disposal/avoided-replacement inventory, hence no emissions claim.
+
+## Review journey
+
+1. Start with unknown proof. Compare interventions: no acceptable option even if kWh falls.
+2. In Plant select L-109, switch to P&ID, then enlarge L-109; selected tag stays fixed while bore, loss and operating point change. Use group selection or Shift+Enter to extend selection; fit resets the camera.
+3. Set explicit standby takeover. Check the different flow paths and lost redundancy. Compare against failure without transfer and fouling. Inspect FT-101 vs PT-101: calculated flow vs unknown reactor pressure.
+4. Return to Normal and explicitly select both synthetic evidence fixtures. Compare the energy, outage, material and horizon trade-offs. Do not select an infeasible action just because it has low energy use.
+
+## Verification
+
+`node --test tests/plantlife/route-b.test.mjs` exercises topology identity, independent flow/pressure/heat/power balances, every case × intervention, missing data, monthly crossings and feasibility. `python tests/plantlife/browser_route_b.py --screenshots /tmp/route-b` runs desktop/phone acceptance in Playwright Chromium against a temporary loopback HTTP server. The renderer reuses the platform shell and existing SVG machinery primitives, with no build-time dependencies. A DOM or numerical test is not a substitute for browser acceptance.
