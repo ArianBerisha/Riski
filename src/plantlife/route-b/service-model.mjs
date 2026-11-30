@@ -10,6 +10,8 @@ const policy={
 };
 const special={'P-101B':[-18,180,6],'CW-S':[-24,180,6]};
 const work={overhaul:'P-101A',clean:'HX-101',replace:'P-101A',resize:'L-109'};
+// Follow-up inspections are planning fixtures, not a maintenance instruction.
+const followUp={overhaul:2,clean:1,replace:1,resize:3};
 export const epoch='2026-01-01';
 export const dateAt=m=>new Date(Date.UTC(2026,m,1)).toISOString().slice(0,10);
 const bounded=v=>Math.max(0,Math.min(1,v));
@@ -37,7 +39,10 @@ export function serviceStudy(s,action='base'){
   const rul=Math.max(0,end-now),history=[{month:installed,type:newUnit?action:'commission'}];
   for(let m=installed+interval;m<=now;m+=interval){if(affected&&m>=0)break;history.push({month:m,type:'inspect'})}
   if(affected){if(!newUnit)history.push({month:0,type:action});for(let m=interval;m<=now;m+=interval)history.push({month:m,type:'inspect'})}
-  const next=lastReset+(Math.floor((now-lastReset)/interval)+1)*interval;
+  const routine=lastReset+(Math.floor((now-lastReset)/interval)+1)*interval;
+  const check=affected?followUp[action]:null;
+  if(check!==null&&check<=now){history.push({month:check,type:'inspect',kind:'follow-up'});history.sort((a,b)=>a.month-b.month)}
+  const next=check!==null&&check>now?Math.min(check,routine):routine;
   const review=!censored&&rul<=interval?now:null;
   const duty=m=>{const running=m<0?initial:at(m),host=o.on??id;
    if(/^P-101[AB]$/.test(host))return running.q&&running.branch===host.at(-1)?basis.hours/12:0;

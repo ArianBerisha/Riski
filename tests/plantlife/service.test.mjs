@@ -15,7 +15,7 @@ test('calendar is UTC and service events are ordered, dated and never ahead of t
 });
 test('pump service limit follows the first index crossing; overhaul is not a new commissioning',()=>{
  const b=serviceStudy(input).asset('P-101A'),a=serviceStudy(input,'overhaul').asset('P-101A');assert.equal(b.rul,72);assert.equal(a.rul,94);
- assert.equal(a.installed,b.installed);assert.equal(a.history.at(-1).type,'overhaul');assert.equal(dateAt(a.next),'2026-07-01');
+ assert.equal(a.installed,b.installed);assert.equal(a.history.at(-1).type,'overhaul');assert.equal(dateAt(b.next),'2026-07-01');assert.equal(dateAt(a.next),'2026-03-01');
  for(const [x,act] of [[a,'overhaul'],[b,'base']]){assert.ok(solve({...input,month:x.end-1},act).indices[x.id]>basis.threshold);assert.ok(solve({...input,month:x.end},act).indices[x.id]<=basis.threshold)}
  const old=serviceStudy({...input,month:88}).asset('P-101A');assert.equal(old.rul,0);assert.equal(old.end,72);assert.equal(old.review,88);
 });
@@ -27,6 +27,7 @@ test('replacement resets only the affected installed unit and hour counter',()=>
 test('heat exchanger cleaning changes the individual and conditional service horizons by different amounts',()=>{
  const b=serviceStudy(input),c=serviceStudy(input,'clean');assert.equal(b.asset('HX-101').rul,63);assert.equal(c.asset('HX-101').rul,83);
  assert.equal(b.conditional.months,41);assert.equal(c.conditional.months,60);assert.deepEqual(c.conditional.reasons,['capacity']);
+ assert.equal(dateAt(b.asset('HX-101').next),'2027-01-01');assert.equal(dateAt(c.asset('HX-101').next),'2026-02-01');
  assert.equal(c.evaluated.months,null);assert.equal(serviceStudy({...input,proof:'failed'}).conditional.months,null);
  assert.equal(serviceStudy({...input,proof:'fixture-pass',reserve:true},'clean').evaluated.months,60);
 });
