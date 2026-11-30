@@ -1,7 +1,7 @@
 from pathlib import Path
 import json
 r=Path(__file__).parents[1]
-h=(r/'index.html').read_text();j=(r/'app.js').read_text();c=(r/'styles.css').read_text();d=json.loads((r/'data/registry.json').read_text())
+h=(r/'classic.html').read_text();j=(r/'app.js').read_text();c=(r/'styles.css').read_text();d=json.loads((r/'data/registry.json').read_text())
 assert d['release']=='8.2.0-full-focused-navigation'
 assert all(x in j for x in ['primaryViews','secondaryViews','nav-more-menu','Mehr','More'])
 assert '#dot{width:26px;height:26px' in c

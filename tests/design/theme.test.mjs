@@ -23,6 +23,6 @@ test('each workspace opts in; classic entry and service-worker asset list stay i
     const html=read(name+'.html');assert.match(html,/<body class="workspace">/);
     assert.match(html,/href="platform\.css"/);assert.doesNotMatch(html,/<style\b|href="styles\.css"/);
   }
-  assert.ok(read('platform.html').includes('index.html?classic=1'));
+  assert.ok(read('platform.html').includes('./classic.html'));
   assert.ok(read('sw.js').includes("'design-tokens.css'"));
 });

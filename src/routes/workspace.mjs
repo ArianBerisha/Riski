@@ -2,7 +2,7 @@ import {shell,t,num,node,field,button,select,link} from '../platform/ui.mjs';
 import {catalog} from '../mobility/model.mjs';
 import {liveProvider,demoProvider} from './providers.mjs';
 import {analyze} from './analysis.mjs';
-import {viewport} from './viewport.mjs';
+import {mountMap} from './map-view.mjs';
 shell();
 const $=id=>document.getElementById(id),live=liveProvider(),provider=()=>source.value==='live'?live:demoProvider;
 const source=select([['live','OpenStreetMap · Photon / OSRM'],['demo',t('Synthetisches Werksnetz','Synthetic campus network')]]);
@@ -18,7 +18,7 @@ function reset(){++ticket;route=null;current=-1;zoom=1;$('matches').replaceChild
 function sourceChanged(){
   const demo=source.value==='demo';from.value=demo?'Werkstor 1':'';to.value=demo?'Terminal 4':'';
   $('privacy').textContent=demo?t('Fiktives Netz, keine OSM-Daten: Werkstor 1, Dorfplatz 2, Nordring 3, Terminal 4.','Fictional network, not OSM: Werkstor 1, Dorfplatz 2, Nordring 3, Terminal 4.'):
-    t('Nach Klick: Adressen an Photon, Koordinaten an OSRM, Kartenbereich an OpenStreetMap. Optional Straßenknoten an Overpass. Keine vertraulichen Adressen.','On request: addresses to Photon, coordinates to OSRM, map area to OpenStreetMap. Optionally road nodes to Overpass. Do not enter confidential addresses.');
+    t('Kartenkacheln: OpenStreetMap. Nach Suche: Adressen an Photon, Koordinaten an OSRM. Optional Straßenknoten an Overpass. Keine vertraulichen Adressen.','Map tiles: OpenStreetMap. On search: addresses to Photon, coordinates to OSRM. Optionally road nodes to Overpass. Do not enter confidential addresses.');
   reset();
 }
 async function search(){
@@ -46,22 +46,15 @@ function failed(){$('status').textContent=t('Kein Ergebnis oder Dienst nicht ver
 const manualRoad=select(entries.slice(0,3)),distance=node('input');distance.type='number';distance.min=0;distance.step='any';
 $('manual').append(node('h2',t('Manuelle Zusatzstrecke','Manual additional distance')),field(t('Kategorie (eigene Angabe)','Category (user supplied)'),manualRoad),field('km',distance),button(t('Hinzufügen','Add'),()=>{
   if(distance.value!==''&&distance.validity.valid&&Number.isFinite(distance.valueAsNumber)){manual.push({road:manualRoad.value,km:distance.valueAsNumber,name:t('Manuell','Manual')});distance.value='';draw()}
-}),button(t('Manuelle Strecken löschen','Clear manual distances'),()=>{manual=[];draw()}),link(t('Weitere Aktivitäten in v8.2','Other activities in v8.2'),'index.html?classic=1'));
+}),button(t('Manuelle Strecken löschen','Clear manual distances'),()=>{manual=[];draw()}),link(t('Weitere Aktivitäten in v8.2','Other activities in v8.2'),'classic.html'));
 $('mapTitle').textContent=t('Interaktive Streckenkarte','Interactive route map');$('assTitle').textContent=t('Pkw-Forschungsmodell','Car research model');
-$('zoom').append(button('+',()=>{zoom=Math.min(8,zoom*1.5);draw()}),button('−',()=>{zoom=Math.max(1,zoom/1.5);draw()}),button(t('Gesamtansicht','Fit route'),()=>{current=-1;zoom=1;draw()}));
-const svg=(tag,attrs)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);return e};
-function map(){
-  const m=$('map');m.replaceChildren();if(!route)return;
-  const ps=route.parts.map(p=>p.coords),{tiles,xy}=viewport(ps,current,zoom);
-  if(route.source!=='DEMO')for(const tile of tiles)m.append(svg('image',{x:tile.x,y:tile.y,width:256,height:256,href:tile.url}));
-  const colors={urban:'#14556c',rural:'#237448',motorway:'#614795',unknown:'#666'};
-  ps.forEach((line,i)=>{const cat=route.parts[i].road,p=svg('polyline',{points:line.map(v=>xy(v).join(',')).join(' '),fill:'none',stroke:i===current?'#b34c11':colors[cat],'stroke-dasharray':cat==='unknown'?'6 4':'none','stroke-width':i===current?9:5});p.onclick=()=>{current=i;draw()};m.append(p)});
-  for(const [label,v] of [['A',ps[0][0]],['B',ps.at(-1).at(-1)]]){const [x,y]=xy(v);const mark=svg('text',{x,y:y-8,fill:'#132e40','font-weight':'bold'});mark.textContent=label;m.append(mark)}
-}
+$('zoom').append(button('+',()=>{zoom=Math.min(8,zoom*2);draw()}),button('−',()=>{zoom=Math.max(.25,zoom/2);draw()}),button(t('Gesamtansicht','Fit route'),()=>{camera.home();current=-1;zoom=1;draw()}));
+const camera=mountMap($('map'),t);
+function map(){camera.draw(route,current,zoom,source.value==='live',i=>{current=i;draw()})}
 function draw(){
   map();const parts=[...(route?.parts??[]),...manual];$('parts').replaceChildren();
   $('summary').textContent=route?`${num(route.km)} km · ${num(route.seconds/60,1)} min · ${route.source}`:'—';
-  $('credit').replaceChildren();if(route&&route.source!=='DEMO')$('credit').append(link('© OpenStreetMap contributors','https://www.openstreetmap.org/copyright'),node('span',' · Photon / OSRM'));
+  $('credit').replaceChildren();if(source.value==='live')$('credit').append(link('© OpenStreetMap contributors','https://www.openstreetmap.org/copyright'),node('span',' · Photon / OSRM'));
   if(!d){$('result').textContent=t('Kein Modell geladen','No model loaded');return}
   const res=analyze(parts,{belt:belt.value,seat:'front',age:'mid',esc:esc.checked},d);
   const prefix={partial:t('Nur berechenbarer Anteil','Assessed portion only'),unknown:t('Nicht bestimmbar','Not estimable'),estimated:t('Modellierte Todeswahrscheinlichkeit','Modelled fatality probability'),empty:t('Keine Strecken','No segments')}[res.status];
