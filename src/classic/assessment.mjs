@@ -5,9 +5,11 @@ export const selectedStudy=(a,row)=>a.studyId?(row?.cases??[]).find(r=>r.restric
 export function evaluateDay(activities,d,rows){
  const base={schema:'classic-assessment/2',catalog:d.release,state:'invalid'},ids=new Set(),usable=[],missing=[],trace=[],direct=[];
  for(const a of activities){const row=rows.get(a?.mode);if(!a||!row||typeof a.id!=='string'||!a.id||ids.has(a.id)||a.n!=null&&(!Number.isFinite(a.n)||a.n<0))return base;ids.add(a.id);
-  const r=selectedStudy(a,row),unit=a.unit??row.exposure_unit,required=r?.unit??row.exposure_unit;
+  const r=selectedStudy(a,row),unit=a.unit===undefined&&!a.studyId?row.exposure_unit:a.unit,required=r?.unit??row.exposure_unit;
+  if(a.n!=null&&['trip','journey','skier_run'].includes(unit)&&!Number.isSafeInteger(a.n))return base;
   const why=a.studyId&&!r?'scopeMismatch':a.n==null?'missingExposure':unit!==required?'unitConflict':!r&&!['researchRate','carModel'].includes(row.status)?row.status:null;
-  trace.push({id:a.id,mode:a.mode,n:a.n,unit,parameterId:why?null:r?.id??row.activeId,candidateId:row.parameter?.parameter_id??null,reason:why,sourceUrl:r?.sourceUrl??row.source?.url??null,geography:r?.geography??row.dataset?.coverage??null,period:r?.period??row.parameter?.period??null,population:r?.population??row.parameter?.population??null});
+  const archiveRate=!why&&!r&&row.status==='researchRate';
+  trace.push({id:a.id,mode:a.mode,n:a.n,unit,parameterId:why?null:r?.id??row.activeId,candidateId:row.parameter?.parameter_id??null,reason:why,sourceUrl:r?.sourceUrl??(archiveRate?row.source?.url:null)??null,geography:r?.geography??(archiveRate?row.dataset?.coverage:null)??null,period:r?.period??(archiveRate?row.parameter?.period:null)??null,population:r?.population??(archiveRate?row.parameter?.population:null)??null});
   if(why)missing.push({id:a.id,reason:why});else if(r)direct.push({a,records:[r,...(row.cases??[]).filter(c=>c.companionOf===r.id)]});else usable.push(a);
  }
  if(!activities.length)return {...base,state:'empty',trace};const core=assess(usable,d);if(core.state==='invalid')return base;
