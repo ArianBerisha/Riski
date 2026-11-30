@@ -9,6 +9,8 @@ from typing import Literal
 from .store import Store,digest,dump
 from .learning import train,infer,TASKS,UNITS,SCHEMA
 from .quality import validate
+from .trend import backtest
+from .assistant import plan
 
 ROOT=Path(__file__).resolve().parents[1]
 class Strict(BaseModel):model_config=ConfigDict(extra='forbid',allow_inf_nan=False)
@@ -23,6 +25,9 @@ class Prediction(Strict):
     task:Literal['process','pump','hx']
     context:dict
 class Ref(Strict):id:str=Field(min_length=1,max_length=80)
+class Question(Prediction):
+    question:str=Field(min_length=1,max_length=300)
+    localGenerator:bool=False
 
 def generate(seed):
     proc=subprocess.run(['node',str(ROOT/'industrial/generate.mjs'),str(seed)],capture_output=True,check=True,timeout=30)
@@ -63,13 +68,15 @@ def create_app(path=None):
         rows=[r for r in db.load(k)['rows'] if r['campaign']==campaign]
         if not rows:raise KeyError('unknown campaign')
         return rows
+    @app.get('/ii/v1/datasets/{k}/forecast')
+    def forecast(k:str):return backtest(db.load(k))|{'dataset':k}
     @app.post('/ii/v1/train',status_code=202)
     def start(cfg:Train):
         if len(set(cfg.features))!=len(cfg.features) or not set(cfg.features)<=set(TASKS[cfg.task][1]):raise ValueError('invalid features')
         rid=db.queue(cfg.dataset,cfg.task,cfg.model_dump())
         def work():
             try:
-                start=time.perf_counter();db.state(rid,'training');data=db.load(rid if False else cfg.dataset)
+                start=time.perf_counter();db.state(rid,'training');data=db.load(cfg.dataset)
                 a,e=train(data,cfg.task,cfg.features,cfg.quantile,cfg.shrink,on_evaluate=lambda:db.state(rid,'evaluation'))
                 result=dict(artifact=a,evaluation=e,dataset=cfg.dataset,config=cfg.model_dump(),durationSeconds=time.perf_counter()-start)
                 db.state(rid,'validated' if e['validated'] else 'rejected',result)
@@ -84,6 +91,10 @@ def create_app(path=None):
         if not isinstance(req.context.get('signals'),dict):raise ValueError('signals must be a named object')
         version,sha,result=db.deployed(req.task)
         return infer(result['artifact'],req.context)|dict(version=version,sha256=sha,dataset=result['dataset'],source='model-output',provenance='synthetic-solver',safetyAuthority=False)
+    @app.post('/ii/v1/explain')
+    def explain(req:Question):
+        facts=predict(req)
+        return {'facts':facts,'plan':plan(req.question,facts,req.localGenerator)}
     @app.get('/{resource:path}')
     def page(resource:str):
         resource=resource or 'industrial.html';p=(ROOT/resource).resolve()
