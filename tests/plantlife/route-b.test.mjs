@@ -12,7 +12,7 @@ test('one semantic registry; every directed edge, tapping and group resolves',()
 });
 for(const mode of modes)test(`${mode}: primary conservation, pressure closure, thermal and electrical balances`,()=>{
  for(const action of Object.keys(actions)){const r=solve({...ok,mode},action);
- for(const circuit of ['primary','secondary']){const balances={};for(const l of lines.filter(l=>groups[circuit].includes(l.path))){}for(const l of lines.filter(l=>groups[circuit].includes(l.id))){const q=r.line[l.id].q;balances[l.from]=(balances[l.from]??0)-q;balances[l.to]=(balances[l.to]??0)+q}for(const [id,q] of Object.entries(balances))close(q,id==='CW-S'?-r.cw:id==='CW-R'?r.cw:0)}
+ for(const circuit of ['primary','secondary']){const balances={};for(const l of lines.filter(l=>groups[circuit].includes(l.id))){const q=r.line[l.id].q;balances[l.from]=(balances[l.from]??0)-q;balances[l.to]=(balances[l.to]??0)+q}for(const [id,q] of Object.entries(balances))close(q,id==='CW-S'?-r.cw:id==='CW-R'?r.cw:0)}
  const lineLoss=lines.filter(l=>groups.primary.includes(l.id)).reduce((n,l)=>n+r.line[l.id].dp,0);
  close(r.head,lineLoss+r.hxDp+r.strainerDp);close(r.kw*r.eta,r.q*r.head/3600);
  close(r.thermal.removed+r.thermal.unmet,r.duty);if(r.q)close(r.thermal.removed,r.q*basis.rho/3600*basis.cp*(r.thermal.hotIn-r.thermal.hotOut));else assert.equal(r.thermal.hotIn,null);
