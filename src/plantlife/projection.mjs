@@ -24,5 +24,5 @@ export function plantProjection(horizon,{load=1,eventDay=15,proof='unknown',star
         life:r.life,maintenance:r.life<=0?1:0,co2:energy*basis.grid+r.material*basis.materialFactor,
         blocked,everBlocked:Boolean(prev?.everBlocked||blocked.length),scenario};
     }}));
-  return project('plantlife','cooling-loop/2 + daily-integration/1',inputs,horizon,cases);
+  return project('plantlife','cooling-loop/2 + daily-integration/2',inputs,horizon,cases);
 }

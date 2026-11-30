@@ -23,7 +23,7 @@ export const selectionIds=id=>groups[id]??[id];
 export function condition(id,r,scenario,action,inService){
   if(id==='P-101'&&r.main===0)return 'failed';
   if(inService&&affected[action]?.includes(id))return 'maintenance';
-  if(id==='P-102')return r.standby?'running':'standby';
+  if(id==='P-102')return r.standby?(r.running?'running':'idle'):'standby';
   if(id==='P-101'&&scenario==='worn'||id==='HX-101'&&scenario==='fouled')return 'degraded';
   if(!r.running||inService)return 'idle';
   return 'running';
