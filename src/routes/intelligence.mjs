@@ -1,7 +1,7 @@
 import {analyze} from './analysis.mjs';
 import {version,digest} from '../mobility/model.mjs';
 import {project} from '../prediction/series.mjs';
-export const highways={motorway:['Autobahn','Motorway'],trunk:['Fernstraße','Trunk road'],primary:['Hauptstraße','Primary road'],secondary:['Regionalstraße','Secondary road'],tertiary:['Verbindungsstraße','Tertiary road'],residential:['Wohnstraße','Residential road'],unclassified:['Sonstige Verbindungsstraße','Minor public road'],service:['Erschließungsweg','Service road'],living_street:['Verkehrsberuhigter Bereich','Living street']};
+export const highways={__proto__:null,motorway:['Autobahn','Motorway'],trunk:['Fernstraße','Trunk road'],primary:['Hauptstraße','Primary road'],secondary:['Regionalstraße','Secondary road'],tertiary:['Verbindungsstraße','Tertiary road'],residential:['Wohnstraße','Residential road'],unclassified:['Sonstige Verbindungsstraße','Minor public road'],service:['Erschließungsweg','Service road'],living_street:['Verkehrsberuhigter Bereich','Living street']};
 export function summarize(parts,params,d,source){
   const run=analyze(parts,params,d);
   const rows=parts.map((p,i)=>({name:p.name,km:p.km,seconds:Number.isFinite(p.seconds)?p.seconds:null,road:p.road,highway:p.osm?.tags?.highway??null,
