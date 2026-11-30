@@ -1,4 +1,4 @@
-"""Local-only Chromium/WebGL acceptance, screenshots and old-SVG comparison."""
+"""Local-only Chromium/WebGL acceptance of the retained B.1 project, screenshots and old-SVG comparison."""
 import argparse
 from functools import partial
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
@@ -15,7 +15,7 @@ try:
         for width in (1440,390):
             ctx=browser.new_context(viewport={'width':width,'height':950},service_workers='block',reduced_motion='reduce');page=ctx.new_page();errors=[]
             page.on('pageerror',lambda e:errors.append(str(e)));page.on('console',lambda m:errors.append(m.text) if m.type=='error' else None);page.route('**/favicon.ico',lambda r:r.fulfill(status=204))
-            page.goto(f'http://127.0.0.1:{srv.server_port}/engineering.html?lang=en');tabs=page.locator('#tabs');expect(tabs.get_by_role('button')).to_have_count(7)
+            page.goto(f'http://127.0.0.1:{srv.server_port}/engineering.html?lang=en&revision=B1');tabs=page.locator('#tabs');expect(tabs.get_by_role('button')).to_have_count(7)
             canvas=page.locator('.rb-stage canvas');expect(canvas).to_be_visible();expect(page.locator('.rb-fallback')).to_be_hidden();canvas.scroll_into_view_if_needed()
             def capture(name):
                 assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1')
