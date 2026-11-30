@@ -1,0 +1,39 @@
+# Classic Mobility — empirical evidence increment (2026-11-30)
+
+This supersedes the **coverage** in CLASSIC_EVIDENCE_AUDIT.md, which describes the pre-import state. No change to `src/mobility/model.mjs`, the pinned v8.2 registry, or AP1 reference observations. SQLite exports remain historical inputs; versioned source observations, admitted rates and unadmitted study leads are separate modules. Git retains prior versions. A new interpretation must use a new ID/version, a source locator and a change reason.
+
+## Evidence actually used
+
+* **DfT, Reported road casualties Great Britain, annual report: 2023**, published 26 September 2024. [Official report](https://www.gov.uk/government/statistics/reported-road-casualties-great-britain-annual-report-2023/reported-road-casualties-great-britain-annual-report-2023). Access: [saved full GOV.UK publication](https://github.com/miruthunjaya/projects-excel/tree/a450f3a327e50714a9ef82afde31662e1e92422c/Road%20Accident%20Analysis%20Dashboard/Road%20Accident%20Data%20CSV), Git blob `7111a7d7895322fe0d93d9284cb70867bcd48570`. Checked the full document and tables, not a quotation from a secondary summary. Tables 4/6: counts. Tables 5/7: published rates per billion miles. For pedestrians these are miles walked; for the other road users they are **vehicle** miles, not personal distance. GB includes Scotland and Wales, not Northern Ireland. The walking exposure uses survey estimates, not continuous measurement. No CI for these published table cells. Do not recover supposed observed denominators by dividing counts by rounded rates.
+* **Mindell, Leslie & Wardlaw (2012)**, [doi:10.1371/journal.pone.0050606](https://doi.org/10.1371/journal.pone.0050606). England, 2007–2009. Consulted the [archived author abstract](https://github.com/saferactive/trafficalmr/blob/3974413fcd288b5b73308c56c387826b6c62f48c/vignettes/saferactive.bib), not the full paper. Deaths from routine records and NTS exposure; authors inferred travel time from mean speeds. Use only reported age/sex cohorts and units. Do not treat cyclists as a Pedelec cohort, or the authors' car/van drivers as a distinct car-passenger rate.
+* **Carús & Escorihuela (2016)**, [doi:10.1016/j.aap.2016.06.023](https://doi.org/10.1016/j.aap.2016.06.023). [Archived author abstract](https://github.com/mechmotum/ski-analysis-paper/blob/d9d20614be9bb29ab191c2f01f006f99fbfae123/references.bib). Spanish Pyrenees, winter 2013/2014; 113 feature-related injury cases, estimated runs, published 0.9 per 1,000 skier runs. Applies only to this snow-park scenario. Feature-specific odds ratios are not absolute risks or uncertainty limits for the overall rate.
+
+| Scenario | Endpoint | Published reference | Reported limits |
+|---|---|---:|---|
+| GB pedestrians, 2023 | death | 27/billion miles walked | none in table |
+| Same exposure | reported casualty including fatal | 1,291/billion miles walked | none in table |
+| England female pedestrians 70+ | death | 0.95/million hours | 95% CI 0.86–1.1 |
+| England male cyclists 17–20 | death | 0.24/million hours | 95% CI 0.12–0.45 |
+| Same cycling cohort, alternative denominator | death | 20/billion person-km | 95% CI 10–37 |
+| England male cyclists 70+ | death | 2.2/million hours | 95% CI 1.6–3.0 |
+| Spanish snow-park skier | feature-related injury | 0.9/1,000 runs | none in extract |
+
+## Observations not suitable as a personal fatality parameter
+
+DfT Table 1: 1,624 deaths and 132,977 casualties on the GB network against 334 billion vehicle miles in 2023. `benchmark.mjs` derives both network-impact rates and independently checks that they round to Table 2's 5 and 398 respectively. The denominator is rounded, so extra digits are not extra evidence. Neither is the conditional risk of an individual occupant. A vehicle involved in a fatal crash does not imply the driver died.
+
+Eurostat `tran_sf_roadus` [data browser](https://ec.europa.eu/eurostat/databrowser/view/tran_sf_roadus/default/table?lang=en): [archived extract](https://github.com/Dgudel/bio-intel-mob-kpi-monitoring-dashboard/blob/a0a0d992685b6b00ad29fd4188418571ba3a53b5/data/duomenys/Ryga/KPI04_VRU_avariju_rizika/eurostat_tran_sf_roadus_zuve_pagal_eismo_dalyvi.csv). Filter annual, Latvia, sex total, age total, pedestrian, unit number. 2020: 43; 2021: 46; 2022: 30; 2023: 31; 2024: 34. No matched person-distance denominator. Country totals are not city counts. Publication date not established for the archived export.
+
+German TraumaRegister DGU, Swedish fatal crash cases, Helsinki ED cohorts and Oslo travel-survey research are registered with DOI and extraction basis in `literature.mjs`. Access to these was via a secondary research index, **not primary-source confirmation**. A case series is not population exposure; an ED-treated injury is not death. The 1,160 e-bike and 8,010 conventional-cycle severe cases in the DGU study are counts in the registered cohort, not all German travel casualties. The Helsinki summary identifies 7.8 ED-treated scooter accidents and 2.2 cycling accidents per 100,000 trips, but case inclusion and trip catchment need primary verification. These records remain out of the daily calculator. The standard web research source was unavailable. No harmonised German MiD/Destatis pair was established; a portal link alone is not data integration.
+
+## Calculation contract and limits
+
+`deriveCandidate(events, exposure)` accepts counts and measured exposure only when mode, geographic/temporal scope, population, role, inclusion rules, territorial basis and expected exposure unit match. Both observations retain their source links and row locators. `node tools/derive-classic-rate.mjs events.json exposure.json` prints the candidate without changing runtime data. It cannot certify metadata, remove survey bias or promote a parameter. A zero-event observation is not proof of zero risk.
+
+A selected study is resolved by mode AND study ID. A unit change clears the old quantity rather than reinterpreting kilometres as hours. The supported denominator vocabulary includes person-km, vehicle-km, person-hours, trips, journeys, person-years and ski runs. No assumed speed or occupancy conversion. Missing exposure is a separate exclusion. Default personal fatality channels remain car research model, combined bus/coach, combined rail, commercial aviation, and now the transferred GB walking reference. Other cycling estimates require explicit cohort selection. No separate moped/motorcycle, taxi, rideshare, van/truck occupant, e-bike, e-scooter, tram/metro, separate bus/coach, regional/long-distance rail, driver/passenger, ferry/boat, cable-car, skateboarding, horse-riding or miscellaneous fatality estimate. Skiing has an injury-only study scenario.
+
+Conditional on fixed non-overlapping exposures and rates, per-outcome survival is multiplied. Overlapping outcomes such as reported casualty and death are never added. A partial exposure total remains unknown. Repetitions reuse the same rate parameter, not fresh independent draws of that parameter. Only a complete profile using a single parameter with reported limits gets a shaded interval and optional favorable/adverse curves. These are transformed **parameter limits**, not quantiles of a future person's realized outcomes. Mixed cohorts/studies, exposure error, future behavior and transfer to Germany have no joint uncertainty model. Changing frequency is a separate user assumption. No accident date is predicted.
+
+## QA
+
+Run `node --test tests/classic/*.test.mjs` and `node tests/ap1/reference.mjs`. The unit tests include injection of test-only positive coefficients for four mode IDs: this tests the plumbing, not existence of real risk parameters. The DfT counts/rates and absence of rates for 'Other vehicle occupants' were cross-checked against the extracted HTML cells. Remaining before release: full application regression and rendered browser QA; no empirical validation for present-day Germany is claimed.
