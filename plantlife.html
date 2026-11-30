@@ -1,0 +1,14 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PlantLife Optimizer · RISKⁱ</title>
+<style>
+:root{font:16px/1.5 system-ui;color:#142f38;background:#f4f7f6}body{max-width:76rem;margin:auto;padding:1.2rem}header,nav,.controls{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}header{justify-content:space-between}h1{margin-bottom:0}section,aside,details{background:white;border:1px solid #c3d5d4;border-radius:.5rem;padding:1rem;margin:1rem 0}.layout{display:grid;grid-template-columns:3fr 2fr;gap:1rem}button,select{padding:.45rem;font:inherit}label{display:grid}svg{width:100%;height:auto}.pipe{fill:none;stroke:#377078;stroke-width:6}svg rect{fill:#dfedeb;stroke:#37666d;stroke-width:2}svg text{text-anchor:middle;fill:#123338;font:15px system-ui}svg a.active rect,svg a:focus rect{stroke:#ad420b;stroke-width:4}a{color:#145c63}a:focus-visible,button:focus-visible{outline:3px solid #ad420b}.scroll{overflow:auto}table{border-collapse:collapse;min-width:50rem;width:100%}td,th{text-align:left;padding:.45rem;border-bottom:1px solid #dde6e4}.note{border-left:4px solid #ad420b;padding-left:1rem}pre{white-space:pre-wrap}@media(max-width:750px){.layout{grid-template-columns:1fr}}
+</style></head><body>
+<header><strong>RISKⁱ / PlantLife Optimizer</strong><button id="lang" type="button">English</button></header>
+<h1>Reactor Cooling Loop</h1><p id="notice" class="note"></p>
+<section class="controls" id="controls"></section>
+<div class="layout"><section><h2 id="mapTitle"></h2><nav id="groups"></nav>
+<svg viewBox="0 0 640 330" aria-labelledby="mapTitle">
+<path class="pipe" d="M92 166 V66 H255 M92 166 V254 H255 M255 66 H362 V166 H535 M255 254 H362 V166 M535 166 V300 H38 V166 H92"/>
+<g id="symbols"></g></svg></section><aside id="panel" aria-live="polite"></aside></div>
+<section><h2 id="tableTitle"></h2><p id="caption"></p><div class="scroll"><table><thead id="cols"></thead><tbody id="options"></tbody></table></div></section>
+<details><summary id="assumptions"></summary><p id="method"></p><pre id="parameters"></pre></details>
+<script type="module" src="./src/plantlife/view.mjs"></script></body></html>
