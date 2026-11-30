@@ -1,0 +1,8 @@
+/* Canonical mark: the superscript lowercase i and its separate terracotta dot. */
+.workspace .brand::after { content: none }
+.workspace .wordmark { position: relative; display: inline-block; line-height: 1.15; font-weight: 700; letter-spacing: .06em; color: var(--t) }
+.workspace .wordmark sup { font-style: italic }
+.workspace .wordmark i { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: var(--a); right: -1px; top: 0 }
+.workspace .forecast { width: 100%; max-height: 21rem; background: var(--e); border: 1px solid var(--b); margin-block: 1rem }
+.workspace .forecast text { font: 12px var(--mono); fill: var(--t) }
+.workspace code { overflow-wrap: anywhere }
