@@ -37,7 +37,7 @@ export function chart(root,{build,metrics,names,describe,controls=[],warning}){
     if(!vals.length)out.append(node('p',t('Keine berechenbare Kurve ausgewählt.','No estimable curve selected.')));
   }
   function refresh(){
-    report=build(+horizon.value);range.max=horizon.value;range.value=String(Math.min(+range.value,+horizon.value));
+    report=build(+horizon.value);report.metrics=metrics.map(m=>({...m}));range.max=horizon.value;range.value=String(Math.min(+range.value,+horizon.value));
     if(first){active=new Set(report.scenarios.map(s=>s.id));first=false}
     legend.replaceChildren(...report.scenarios.map((s,i)=>{const b=button(names[s.id],()=>{active.has(s.id)?active.delete(s.id):active.add(s.id);b.setAttribute('aria-pressed',String(active.has(s.id)));draw()});
       b.setAttribute('style',`border-bottom:4px solid ${palette[i%palette.length]}`);b.setAttribute('aria-pressed',String(active.has(s.id)));return b}));

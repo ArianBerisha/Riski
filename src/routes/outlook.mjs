@@ -1,8 +1,8 @@
 import {chart,format} from '../prediction/chart.mjs';
-import {t,en,node,field,select,button} from '../platform/ui.mjs';
+import {t,en,node,field,select,button,link} from '../platform/ui.mjs';
 import {summarize,lower,mobilityProjection,highways} from './intelligence.mjs';
 const km=n=>format(n)+' km', risk=v=>v==null?'—':format(v*1e6)+' µMort';
-const category=k=>highways[k]?.[en?1:0]??(k&&k!=='—'?k:t('Nicht belegt','Unavailable'));
+const category=k=>Object.hasOwn(highways,k)?highways[k][en?1:0]:(k&&k!=='—'?k:t('Nicht belegt','Unavailable'));
 const status=k=>({estimated:t('Vollständig berechnet','Fully assessed'),partial:t('Nur Teilwert','Covered portion only'),unknown:t('Unbekannt','Unknown'),empty:t('Leer','Empty')})[k];
 function table(cols,rows){const wrap=node('div'),tbl=node('table'),h=node('tr');wrap.className='scroll';for(const c of cols)h.append(node('th',c));tbl.append(h);for(const cells of rows){const tr=node('tr');for(const c of cells)tr.append(node('td',c));tbl.append(tr)}wrap.append(tbl);return wrap}
 export function routeTools(root){
@@ -15,6 +15,10 @@ export function routeTools(root){
       button(t('Aktuelle Route als A','Capture current as A'),()=>{if(current?.rows.length){A=structuredClone(current);comparison()}}),
       button(t('Aktuelle Route als B','Capture current as B'),()=>{if(current?.rows.length){B=structuredClone(current);comparison()}}));
     const winner=lower(A,B);
+    if(A&&B)compare.append(button(t('Vergleich exportieren','Export comparison'),()=>{
+      const url=URL.createObjectURL(new Blob([JSON.stringify({schema:'riski-route-comparison/1',A,B,lower:lower(A,B)},null,2)],{type:'application/json'}));
+      const a=link('JSON',url);a.download='riski-route-comparison.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+    }));
     compare.append(table(['ID',t('Quelle','Source'),'vehicle-km','min',t('Bewertet','Covered'),t('Gesamtrisiko','Total risk'),t('Bewerteter Anteil','Covered risk'),t('OSM-Verteilung','OSM breakdown'),t('Modellkontext','Model context')],Object.entries({A,B}).filter(([,v])=>v).map(([k,v])=>[k,v.source,format(v.totalKm),format(v.seconds==null?null:v.seconds/60),km(v.knownKm),risk(v.total),risk(v.covered),v.groups.map(g=>category(g.highway)+': '+km(g.km)).join('; '),Object.entries(v.roadExposure).filter(([,n])=>n>0).map(([id,n])=>id+': '+km(n)).join('; ')])),
       node('p',winner?t('Niedrigeres modelliertes Risiko: ','Lower modelled risk: ')+winner:t('Kein eindeutiger Vergleich vollständiger Werte gleicher Herkunft.','No distinct comparable totals from the same source.')));
   }
