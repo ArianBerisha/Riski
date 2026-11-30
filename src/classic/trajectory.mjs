@@ -10,6 +10,6 @@ export function cumulative(probabilities,repetitions){
 export function project(endpoint,days,perWeek){
   if(!Number.isSafeInteger(days)||days<1||days>3650||!Number.isInteger(perWeek)||perWeek<1||perWeek>7)throw RangeError('schedule');
   if(!endpoint||!endpoint.covered.length)return [];
-  const ps=endpoint.covered.map(x=>x.value);
-  return Array.from({length:days+1},(_,day)=>{const repeats=Math.floor(day*perWeek/7);return {day,repeats,p:cumulative(ps,repeats)}});
+  const ps=endpoint.covered.map(x=>x.value),ci=endpoint.rateInterval;
+  return Array.from({length:days+1},(_,day)=>{const repeats=Math.floor(day*perWeek/7),p=cumulative(ps,repeats),point={day,repeats,p};if(ci){const bound=rate=>rate&&repeats?-Math.expm1(-rate*ci.exposure*repeats):0;point.lower=bound(ci.lower);point.upper=bound(ci.upper)}return point});
 }
