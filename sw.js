@@ -1,6 +1,6 @@
 // A coherent offline shell; no location queries or remote map requests are intercepted.
-const base=self.registration.scope,prefix='riski-platform:'+base+':',version=prefix+'engineering-1';
-const files=['./','index.html','platform.html','platform.css','routes.html','engineering.html','app.js','styles.css','data/registry.json','manifest.webmanifest','docs/Personal_Quantitative_Risk_Assessment_PQRA.pdf','plantlife.html','src/platform/ui.mjs','src/platform/preferences.mjs','src/mobility/model.mjs','src/routes/providers.mjs','src/routes/osm.mjs','src/routes/viewport.mjs','src/routes/analysis.mjs','src/routes/workspace.mjs','src/plantlife/model.mjs','src/plantlife/view.mjs','src/plantlife/operations.mjs','src/plantlife/studio.mjs'];
+const base=self.registration.scope,prefix='riski-platform:'+base+':',version=prefix+'design-1';
+const files=['./','index.html','platform.html','platform.css','design-tokens.css','routes.html','engineering.html','app.js','styles.css','data/registry.json','manifest.webmanifest','docs/Personal_Quantitative_Risk_Assessment_PQRA.pdf','plantlife.html','src/platform/ui.mjs','src/platform/preferences.mjs','src/mobility/model.mjs','src/routes/providers.mjs','src/routes/osm.mjs','src/routes/viewport.mjs','src/routes/analysis.mjs','src/routes/workspace.mjs','src/plantlife/model.mjs','src/plantlife/view.mjs','src/plantlife/operations.mjs','src/plantlife/studio.mjs'];
 const urls=new Set(files.map(p=>new URL(p,base).href));
 self.addEventListener('install',e=>e.waitUntil(caches.open(version).then(c=>c.addAll([...urls]))));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==version&&k.startsWith(prefix)).map(k=>caches.delete(k))))));
