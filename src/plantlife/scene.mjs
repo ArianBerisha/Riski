@@ -7,7 +7,7 @@ function svg(tag,attrs={},text){
 }
 const path=(d,attrs={})=>svg('path',{d,...attrs});
 const ellipse=(cx,cy,rx,ry,attrs={})=>svg('ellipse',{cx,cy,rx,ry,...attrs});
-const rect=(x,y,width,height,attrs={})=>svg('rect',{x,y,width,height,attrs:{},...attrs});
+const rect=(x,y,width,height,attrs={})=>svg('rect',{x,y,width,height,...attrs});
 const iso=([x,y])=>[180+x*1.35-y*.67,115+x*.32+y*.57];
 const flat=([x,y])=>[x+20,y+16];
 const colors={running:'#55746b',standby:'#77766d',degraded:'#946521',failed:'#a93220',maintenance:'#655582',idle:'#757772'};
@@ -48,7 +48,7 @@ export function diagram(mode,selected,r,s,action,t,choose){
   if(spatial){
     const defs=svg('defs');defs.append(gradient('cl-metal',[['0%','#8d978d'],['25%','#d9dcd2'],['54%','#f4f2e7'],['100%','#a2aaa0']]));fig.append(defs);
     const corners=[[0,35],[445,35],[445,258],[0,258]].map(iso);
-    fig.append(svg('polygon',{points:corners.map(([x,y])=>[x,y+9].join(',')).join(' '),fill:'#a7a69a'}),svg('polygon',{points:corners.join(' '),fill:'#dddcd0',stroke:'#9d9e92'}));
+    fig.append(svg('polygon',{points:corners.map(([x,y])=>[x,y+9].join(',')).join(' '),fill:'#a7a69a'}),svg('polygon',{points:corners.join(' '),fill:'#dddcd0',stroke:'#9d9f92'}));
     for(let x=30;x<440;x+=45)fig.append(path('M'+iso([x,35])+' L'+iso([x,258]),{stroke:'#c7c7bb'}));
     for(let y=60;y<250;y+=45)fig.append(path('M'+iso([0,y])+' L'+iso([445,y]),{stroke:'#c7c7bb'}));
     skid(fig,iso,svg,path);
@@ -60,7 +60,7 @@ export function diagram(mode,selected,r,s,action,t,choose){
     fig.append(path(d,{fill:'none',stroke:participants.some(x=>ids.includes(x))?'var(--a)':active?'#56776e':'#dadbd2','stroke-width':3,'stroke-dasharray':active?'none':'6 5'}));
     if(active){
       const a=project(points[0]),b=project(points[1]),angle=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;
-      fig.append(path('M-4 -4L3 0L-4 4',{transform:`translate(${(a[0]+b[0])/2} ${(a[1]+b[1])/2}) rotate(${angle})`,stroke:'var(--t)',fill:'none','stroke-width':2,'pointer-events':'none'}));
+      fig.append(path('M-4 -4L3 0L-4 4',{transform:`translate(${(a[0]+b[0])/2} ${(a[1]+a[1])/2}) rotate(${angle})`,stroke:'var(--t)',fill:'none','stroke-width':2,'pointer-events':'none'}));
     }
   }
   for(const a of [...assets].sort((a,b)=>project([a.x,a.y])[1]-project([b.x,b.y])[1])){
