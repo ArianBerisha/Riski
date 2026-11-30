@@ -1,7 +1,8 @@
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
-import {solve} from '../src/plantlife/route-b/solver.mjs';
+import {solve,basis,actions} from '../src/plantlife/route-b/solver.mjs';
+import {assets,lines,instruments} from '../src/plantlife/route-b/network.mjs';
 import {schema,channels,snapshot} from '../src/intelligence/context.mjs';
 export function generate(seed){
  if(!Number.isInteger(seed)||seed<0||seed>2147483647)throw Error('seed');
@@ -23,6 +24,11 @@ export function generate(seed){
  const digest=createHash('sha256');for(const file of sources)digest.update(readFileSync(new URL(file,import.meta.url)));
  return {schema,project:'PL-TM-101',provenance:'synthetic-solver',generator:'held-campaign/1',sourceDigest:digest.digest('hex'),seed,
   method:'24 independent simulated campaigns; 64 daily snapshots each. Seed changes initial model age, load schedule and event boundaries; rows are calculated by Route B, not measured.',
-  intervalSeconds:86400,start:rows[0].time,end:rows.at(-1).time,channels,rows};
+  intervalSeconds:86400,start:rows[0].time,end:rows.at(-1).time,channels,
+  engineering:{evidence:'synthetic design assumptions; no measurement or safety validation',basis,
+   equipment:assets.map(({id,kind})=>({id,kind})),taps:instruments.map(({id,on,signal})=>({id,on,signal})),
+   piping:lines.map(({id,from,to,path,dn,innerM,length,roughnessM,K,material,fluid})=>({id,from,to,path,dn,innerM,length,roughnessM,K,material,fluid})),
+   interventions:Object.entries(actions).map(([id,[materialKg,outageHours]])=>({id,materialKg,outageHours})),
+   unavailable:['measured vibration','absolute suction/discharge pressure','actual maintenance history','observed failure times','traceable lifecycle CO2e']},rows};
 }
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url)console.log(JSON.stringify(generate(Number(process.argv[2]))));

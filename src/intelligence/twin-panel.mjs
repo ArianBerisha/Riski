@@ -3,11 +3,13 @@ import {localLab,api,taskFor} from './client.mjs';
 import {snapshot} from './context.mjs';
 import {finding} from './findings.mjs';
 import {remember} from './session.mjs';
+import {solve} from '../plantlife/route-b/solver.mjs';
 let pending;
 export function attachLab(panel,scene,r,selected){
  pending?.abort();const ctrl=new AbortController();pending=ctrl;
  const ids=[...selected],task=ids.length===1?taskFor(ids[0]):null;
  const url='industrial.html'+(en?'?lang=en':'');panel.append(link(t('Industrial Intelligence öffnen','Open Industrial Intelligence'),url));
+ if(ids.length===1&&r.line[ids[0]]){const id=ids[0],base=solve({mode:r.mode,month:r.month},'base').line[id],line=r.line[id];panel.append(node('p',`${t('Hydraulischer Referenzvergleich, kein ML-Befund','Hydraulic reference comparison, not an ML finding')}: ${id} · Δp ${base.dp.toFixed(2)} → ${line.dp.toFixed(2)} kPa`),node('small',t('Keine unabhängige Druckmessung zur Leckage- oder Verstopfungsdiagnose.','No independent pressure observation for leak or obstruction diagnosis.')))}
  if(!task)return;
  if(!localLab()){panel.append(node('small',t('Lokale Modellinferenz nicht verbunden. Anlagenrechnung bleibt aktiv.','Local model inference disconnected. Engineering calculations remain active.')));return}
  const out=node('div'),badge=node('output');badge.className='ii-twin-badge';out.setAttribute('role','status');panel.append(out);scene.prepend(badge);
