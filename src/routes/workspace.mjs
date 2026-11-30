@@ -54,7 +54,8 @@ function map(){
   const m=$('map');m.replaceChildren();if(!route)return;
   const ps=route.parts.map(p=>p.coords),{tiles,xy}=viewport(ps,current,zoom);
   if(route.source!=='DEMO')for(const tile of tiles)m.append(svg('image',{x:tile.x,y:tile.y,width:256,height:256,href:tile.url}));
-  ps.forEach((line,i)=>{const p=svg('polyline',{points:line.map(v=>xy(v).join(',')).join(' '),fill:'none',stroke:i===current?'#b34c11':'#19777b','stroke-width':i===current?9:5});p.onclick=()=>{current=i;draw()};m.append(p)});
+  const colors={urban:'#14556c',rural:'#237448',motorway:'#614795',unknown:'#666'};
+  ps.forEach((line,i)=>{const cat=route.parts[i].road,p=svg('polyline',{points:line.map(v=>xy(v).join(',')).join(' '),fill:'none',stroke:i===current?'#b34c11':colors[cat],'stroke-dasharray':cat==='unknown'?'6 4':'none','stroke-width':i===current?9:5});p.onclick=()=>{current=i;draw()};m.append(p)});
   for(const [label,v] of [['A',ps[0][0]],['B',ps.at(-1).at(-1)]]){const [x,y]=xy(v);const mark=svg('text',{x,y:y-8,fill:'#132e40','font-weight':'bold'});mark.textContent=label;m.append(mark)}
 }
 function draw(){
@@ -64,7 +65,7 @@ function draw(){
   if(!d){$('result').textContent=t('Kein Modell geladen','No model loaded');return}
   const res=analyze(parts,{belt:belt.value,seat:'front',age:'mid',esc:esc.checked},d);
   const prefix={partial:t('Nur berechenbarer Anteil','Assessed portion only'),unknown:t('Nicht bestimmbar','Not estimable'),estimated:t('Modellierte Todeswahrscheinlichkeit','Modelled fatality probability'),empty:t('Keine Strecken','No segments')}[res.status];
-  const micro=v=>new Intl.NumberFormat(undefined,{maximumSignificantDigits:5}).format(v*1e6)+' µMort';
+  const micro=v=>new Intl.NumberFormat(document.documentElement.lang,{maximumSignificantDigits:5}).format(v*1e6)+' µMort';
   $('result').textContent=prefix+(res.value===undefined?'':': '+micro(res.value));
   $('breakdown').textContent=entries.map(([k,label])=>label+': '+num(res.km[k])+' km').join(' · ');
   parts.forEach((p,i)=>{const item=node('li'),v=res.contributions.get(i);const text=`${p.name} · ${num(p.km)} km · ${roadNames[p.road]} · ${v===undefined?'—':micro(v)}`;
