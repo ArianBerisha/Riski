@@ -22,7 +22,6 @@ def main():
             page = ctx.new_page(); errors = []
             page.on('pageerror', lambda e: errors.append(str(e)))
             page.on('console', lambda m: errors.append(m.text) if m.type=='error' else None)
-            # No external addresses or tile traffic; this journey tests the synthetic provider.
             page.route('https://tile.openstreetmap.org/**',lambda route: route.fulfill(status=204))
             page.route('**/favicon.ico',lambda route: route.fulfill(status=204))
             def capture(name):
@@ -38,7 +37,7 @@ def main():
             page.locator('#inspector summary').click(); page.locator('#parts li').last.get_by_role('button').click(); expect(page.locator('#map [data-index="2"]')).to_have_attribute('stroke-width','9')
             page.get_by_text('Compare routes',exact=True).click(); page.get_by_role('button',name='Capture current analysis as A').click()
             page.get_by_label('Destination address').fill('Dorf'); page.locator('#search button').click(); expect(page.locator('#summary')).to_contain_text('3 km'); page.get_by_role('button',name='Capture current analysis as B').click(); expect(page.locator('.pair').first).to_contain_text('B · 3 km')
-            page.goto(base+'engineering.html?lang=en'); tabs=page.locator('#tabs'); expect(tabs.get_by_role('button')).to_have_count(4)
+            page.goto(base+'engineering.html?lang=en&baseline=1'); tabs=page.locator('#tabs'); expect(tabs.get_by_role('button')).to_have_count(4)
             page.locator('#settings select').first.select_option('fouled'); page.get_by_role('button',name='HX-101 · Degraded →').click(); expect(page.locator('#pid-HX-101')).to_be_visible(); expect(page.locator('#plant-HX-101')).to_have_attribute('aria-current','true')
             page.locator('#pid-P-102').focus(); page.keyboard.press('Enter'); expect(page.locator('#plant-P-102')).to_have_attribute('aria-current','true'); capture('plant')
             tabs.get_by_role('button',name='Analysis',exact=True).click(); page.get_by_text('Model and limitations',exact=True).click(); expect(page.locator('#view pre')).to_be_visible()
