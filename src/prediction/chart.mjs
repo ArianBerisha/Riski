@@ -3,9 +3,9 @@ import {payload} from './series.mjs';
 const palette=['#23231F','#267064','#A93220','#725390','#466B83','#926023','#65554A','#4D6527'];
 export const format=v=>v==null?'—':new Intl.NumberFormat(en?'en':'de',{maximumSignificantDigits:5}).format(v);
 const svg=(tag,attrs,text)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(text)e.textContent=text;return e};
-export function chart(root,{build,metrics,names,describe,controls=[],warning}){
+export function chart(root,{build,metrics,names,describe,controls=[],warning,onInspect,initialDay=30}){
   const horizon=select([30,90,365].map(n=>[n,String(n)])),metric=select(metrics.map(m=>[m.id,m.label]));
-  const range=node('input');range.type='range';range.min='0';range.step='1';range.value='30';
+  const range=node('input');range.type='range';range.min='0';range.step='1';range.value=String(initialDay);
   const tools=node('div');tools.className='tools';
   const legend=node('div'),plot=svg('svg',{viewBox:'0 0 640 220',class:'forecast',role:'img'}),out=node('div'),note=node('p',warning);
   legend.className='tools';out.setAttribute('aria-live','polite');
@@ -35,6 +35,7 @@ export function chart(root,{build,metrics,names,describe,controls=[],warning}){
     for(const s of visible){const v=s.points[day].values[m.id],p=s.points[day].values;
       out.append(node('p',`${names[s.id]}: ${format(v)} · Δ ${names.baseline}: ${v==null||base==null?'—':format(v-base)}${p.everBlocked?t(' · gesperrt',' · blocked'):''}`))}
     if(!vals.length)out.append(node('p',t('Keine berechenbare Kurve ausgewählt.','No estimable curve selected.')));
+    onInspect?.(report,day);
   }
   function refresh(){
     report=build(+horizon.value);report.metrics=metrics.map(m=>({...m}));range.max=horizon.value;range.value=String(Math.min(+range.value,+horizon.value));

@@ -1,0 +1,15 @@
+.workspace .facility-layout {display:grid;grid-template-columns:minmax(0,2.4fr) minmax(17rem,1fr);gap:1rem;align-items:start}
+.workspace .facility-layout>.panel {margin:0;min-width:0}
+.workspace .facility-map {display:block;width:100%;height:auto;background:var(--bg);border:1px solid var(--b);border-radius:var(--r)}
+.workspace .facility-map .asset-label {font:600 10px var(--mono);fill:var(--t)}
+.workspace .facility-map .asset-label.chosen,.workspace .facility-map .state-mark {fill:white}
+.workspace .facility-map .state-mark {font:700 10px var(--sans)}
+.workspace .facility-map a:hover,.workspace .facility-map a:focus-visible {outline:2px solid var(--ah);outline-offset:3px}
+.workspace .facility-map a[data-state=failed]>g {stroke:#923d2e;stroke-width:2.4}
+.workspace .facility-map a[data-state=maintenance]>g {stroke:#655582;stroke-width:2.2}
+.workspace .facility-map a[data-state=degraded]>g {stroke:#946521;stroke-width:2}
+.workspace .facility-map a[data-state=standby]>g {opacity:.78}
+.workspace .facility-layout button {margin: .4rem .3rem 0 0}
+.workspace .facility-layout td {font-variant-numeric:tabular-nums}
+.workspace .facility-layout h3 {margin:.8rem 0 .3rem}
+@media(max-width:940px){.workspace .facility-layout{grid-template-columns:minmax(0,1fr)}}
