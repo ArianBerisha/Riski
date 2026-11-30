@@ -1,0 +1,17 @@
+# Scenario projections – interpretation and acceptance
+
+Both workspaces use the daily grid, interactive SVG, baseline differences, metric units, selected-day inspection and JSON export in `src/prediction/`. There is no shared risk formula. No confidence bands: these are deterministic conditional paths.
+
+## Mobility
+
+Use the explicit campus demo or search public addresses. Enable optional Overpass lookup for actual OSM way tags. Select a line or list entry to inspect the raw highway class, matched metadata, km, estimated seconds and model input context. A geometry-pair match rounded to 5 decimals is not a surveyed road identification. Ambiguity stays unknown. Motorway/trunk/primary/secondary/tertiary/residential/unclassified/service/living_street describe OSM ways; only supported motorway, urban and rural exposure contexts have car parameters. No conversion of arbitrary primary/residential roads into urban exposure. A provider step's duration and distance are apportioned by relative geometry length if split. Manual distances have no duration or OSM evidence.
+
+Capture A, change route or inputs, capture B. Snapshots are local to the page, not persisted. A winner requires two complete, unequal estimates with matching source labels. Full risk is absent for partial coverage. Per-group values are independent assessments of a subset, not additive fractions of a probability. The trip-frequency projection uses `floor(day × trips/week / 7)` completed trips, repeated vehicle-km by rate context and the same Mobility `assess()` kernel. Improvement models fewer trips, adverse more trips, intervention a fastened belt. Inputs, model version, actual car coefficients, registry hash, missing parts, scenario assumptions and daily outputs travel with the export. No new rates, no prediction of weather, congestion or incidents.
+
+## PlantLife
+
+The outlook controls are independent of the single operating-point inspector. Day 0 is the intervention origin, 1 model month = 365/12 days. The trace calls `operating()` with the matching synthetic load, age and operating state. Compare baseline, reduced load, wear/failure/explicit standby at the selected event day, preventive cleaning, pump replacement and speed adjustment. Normal linear ageing remains active; adverse wear adds the existing scenario offset. Initial intervention hours reduce available operating hours once. Energy is the daily sum of kW × running hours, with 4000/365 planned hours/day. CO₂e is cumulative energy × synthetic grid factor plus one material charge. Availability is cumulative uptime/planned hours (undefined at day 0); capacity is the operating-point cooling capability, not energy delivered. Fouling is an index-loss proxy, not measured deposit thickness. The threshold signal and remaining months are model indicators, not maintenance instructions. The operating model's hard exclusions are retained daily and a trace that ever violated them remains flagged. Curves may be inspected even when blocked; they are not recommended candidates.
+
+## Verify
+
+`node --test tests/{intelligence,pages,design,integrated,plantlife,suite}/*.test.mjs` (Bash) and `node tests/ap1/reference.mjs`. Review a partially classified live route separately from a synthetic route; change frequency and horizon, inspect a day and export. In PlantLife change event day and load, compare outage to explicit transfer and inspect the safety flags. Real-browser keyboard/layout checks, downloads and live provider acceptance still require an authorized browser/network environment.
