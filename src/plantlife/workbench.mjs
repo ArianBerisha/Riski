@@ -20,7 +20,7 @@ export function overview(top,{r,op,action,gate,p,day,labels,openAsset}){
     .filter(([,state])=>['maintenance','degraded','failed'].includes(state));
   for(const [a,state] of flags)notes.append(button(`${a.id} · ${labels[state]} →`,()=>openAsset(a.id,'plant')));
   if(!flags.length)notes.append(node('p',t('Kein Asset im modellierten Warn-, Ausfall- oder Wartungszustand.','No equipment flagged for degradation, failure or maintenance.')));
-  notes.append(node('p',r.standby?t('Die Reserve übernimmt den Förderstrom.','The standby branch carries the flow.'):t('Ein automatischer Reserveanlauf ist nicht nachgewiesen.','Automatic standby start is not established.')),
+  notes.append(node('p',r.standby&&r.running?t('Die Reserve übernimmt den Förderstrom.','The standby branch carries the flow.'):t('Ein automatischer Reserveanlauf ist nicht nachgewiesen.','Automatic standby start is not established.')),
     node('small',t('Δ: Normalbetrieb ohne Eingriff bei gleichem Modellalter und gleicher Last. Kein historischer Messwert.','Δ: normal operation without intervention at the same age and load. Not a historical measurement.')));
   grid.append(notes);
 }
@@ -36,11 +36,15 @@ export function analysis(top,{r,op,s,action,selected,gates,labels,reading,sn,det
   const simulation=detail(top,t('Wie ändern sich die Betriebspunkte?','How do operating points change?'));
   simulation.append(node('p',t('Stationäre Betriebspunkte nach Eingriff. Keine transienten Reaktortemperaturen.','Steady post-intervention operating points. No transient reactor temperatures.')));
   table(simulation,[t('Betriebsfall','Case'),'m³/h','kPa Δp','°C','kW',t('Reserve / kW','Margin / kW')],scenarios.map((scenario,i)=>{
-    const x=operating({...op,scenario},action);return [sn[i],num(x.flow),num(x.head),v(x.outlet,''),num(x.power),num(x.cooling-x.duty)]}));
+    const x=operating({...op,scenario},action);return [sn[i],num(x.flow),num(x.head),x.outlet===null?'—':num(x.outlet),num(x.power),num(x.cooling-x.duty)]}));
   const maintenance=detail(top,t('Wann wird die Zustandsschwelle erreicht?','When is the condition threshold reached?'));
   maintenance.append(node('p',t('Linearer Schwellenhorizont, keine Ausfallwahrscheinlichkeit. Eingriffsstunden: ','Linear threshold horizon, not a failure probability. Intervention hours: ')+actions.find(a=>a[0]===action)[6]));
   table(maintenance,[t('Modellmonat','Model month'),'P-101 / %','HX-101 / %',t('Restmonate','Months left')],[0,6,12,18,24].map(month=>{const x=operating({...s,month},action);return [month,num(x.main*100),num(x.hx*100),num(x.life)]}));
   const provenance=detail(top,t('Modell und Grenzen','Model and limitations'));
+  table(provenance,[t('Bis zum Inspektionstag','Through inspection day'),t('Modellwert','Model value')],[
+    [t('Energie · Leistung × Betriebsstunden','Energy · power × running hours'),num(r.energy)+' kWh'],
+    ['CO₂e · '+t('Strom und Materialeinsatz','electricity and material'),num(r.co2)+' kg'],
+    [t('Betriebszeitanteil','Operating availability'),r.available==null?'—':num(r.available)+' %']]);
   provenance.append(node('p',t('Zustandsindexverlust ist kein gemessener Wärmeverlust. Druck ist Pumpendifferenzdruck, nicht Behälterdruck. Modellwerte sind keine Betriebsfreigabe.','Condition index loss is not measured heat loss. Pressure is pump differential, not vessel pressure. Model values do not clear operation.')),
     node('pre',JSON.stringify(basis,null,2)),link(t('Basis-Demonstrator','Baseline demonstrator'),'plantlife.html'));
 }
