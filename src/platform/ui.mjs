@@ -19,6 +19,8 @@ export function shell(){
     const a=link(name,path+lng);if(dev)a.append(node('small',t('Entwicklung','Development')));else a.style.fontWeight='700';
     if(location.pathname.endsWith('/'+path))a.setAttribute('aria-current','page');nav.append(a);
   }
+  if(/\/(engineering|industrial)\.html$/.test(location.pathname)){const lab=link('Industrial Intelligence','industrial.html'+lng);if(location.pathname.endsWith('/industrial.html'))lab.setAttribute('aria-current','page');nav.append(lab)}
   const lang=new URL(location.href);lang.searchParams.set('lang',en?'de':'en');header.append(logo,nav,link(en?'Deutsch':'English',lang.href));
-  if(globalThis.navigator?.serviceWorker)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  const localTraining=location.port==='8765'&&['localhost','127.0.0.1'].includes(location.hostname);
+  if(!localTraining&&globalThis.navigator?.serviceWorker)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
