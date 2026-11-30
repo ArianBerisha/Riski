@@ -14,5 +14,6 @@ export function serviceChart(a){
  const dot=svg('circle',{r:3,fill:'var(--a)'});plot.append(dot);
  function inspect(i){const p=pts[i];slider.value=i;dot.setAttribute('cx',x(p.month));dot.setAttribute('cy',y(p.h));out.textContent=`${dateAt(p.month)} · ${num(100*p.h,1)}% · ${p.month<a.now?t('simulierter Verlauf','simulated history'):p.month===a.now?t('Modellstand','current model'):t('Projektion','projection')}`}
  slider.oninput=()=>inspect(+slider.value);plot.onpointermove=plot.onclick=e=>{const m=plot.getScreenCTM();if(!m)return;const px=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse()).x;inspect(Math.max(0,Math.min(pts.length-1,Math.round((px-26)*span/312))))};
- inspect(+slider.value);box.append(caption,plot,out,slider);return box;
+ const legend=node('small',t('━ Verlauf  ┄ Projektion  △ Inspektion','━ History  ┄ Projection  △ Inspection'));legend.className='svc-legend';
+ inspect(+slider.value);box.append(caption,plot,legend,out,slider);return box;
 }
