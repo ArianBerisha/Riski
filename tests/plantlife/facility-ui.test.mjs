@@ -15,14 +15,17 @@ test('real workspace handlers: select HX, clean, inspect day one, select standby
   globalThis.location=new URL('http://localhost/engineering.html?lang=en');globalThis.Option=class{constructor(label,v){this.value=String(v);this.textContent=label;this.children=[]}};
   try{
     await import('../../src/plantlife/facility.mjs');
+    assert.deepEqual(get('tabs').children.map(b=>b.textContent),['Overview','Plant','Analysis','Scenarios']);
     const tag=id=>all(get('view')).find(e=>e.attrs.id===id);
     tag('plant-HX-101').onclick({preventDefault(){}});
     assert.equal(tag('pid-HX-101').attrs['aria-current'],'true');
     all(get('view')).find(e=>e.tag==='button'&&e.textContent==='Cleaning').onclick();
     assert.equal(tag('plant-HX-101').attrs['data-state'],'maintenance');
     assert.match(text(get('view')),/Maintenance window/);
+    get('tabs').children[3].onclick();assert.equal(get('plant-outlook').hidden,false);
     const cursor=all(get('plant-outlook')).find(e=>e.type==='range');
     cursor.value='1';cursor.oninput();
+    get('tabs').children[1].onclick();assert.equal(get('plant-outlook').hidden,true);
     assert.equal(tag('pid-HX-101').attrs['data-state'],'running');
     assert.match(text(get('view')),/Day 1/);
     tag('pid-P-102').onclick({preventDefault(){}});

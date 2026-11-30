@@ -42,15 +42,15 @@ test('route UI: switch provider, search two addresses, see result, edit and inva
     assert.match(el('breakdown').textContent,/Urban: 5 km/);
   }finally{globalThis.fetch=original}
 });
-test('PlantLife UI: all seven tabs, failed main, explicit standby, pump group and report action',async()=>{
+test('PlantLife UI: four workspaces, failed main, explicit standby, pump group and report action',async()=>{
   const el=fixture('engineering.html');await import('../../src/plantlife/studio.mjs');
   const tabs=el('tabs'),settings=el('settings'),view=el('view');
-  assert.equal(tabs.children.length,7);
-  for(let i=0;i<7;i++){tabs.children[i].onclick();assert.ok(view.children[0].children.length>1)}
+  assert.equal(tabs.children.length,4);
+  for(let i=0;i<4;i++){tabs.children[i].onclick();assert.ok(view.children[0].children.length>1)}
   assert.match(texts(view),/Download report/);
   const scenario=settings.children[0].children[0];scenario.value='failed';scenario.onchange();
-  tabs.children[5].onclick();assert.match(texts(view),/Flow/);assert.doesNotMatch(texts(view),/✓/);
+  tabs.children[3].onclick();assert.match(texts(view),/Flow/);assert.doesNotMatch(texts(view),/✓/);
   scenario.value='standby';scenario.onchange();tabs.children[1].onclick();
-  const map=view.children[0].children[1].children[0];
+  const map=view.children[0].children.find(e=>e.className==='facility-layout').children[0];
   map.children.find(n=>n.textContent==='Pump train').onclick();assert.match(texts(view),/Running/);
 });

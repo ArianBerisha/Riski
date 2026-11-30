@@ -6,3 +6,17 @@
 .workspace .forecast { width: 100%; max-height: 21rem; background: var(--e); border: 1px solid var(--b); margin-block: 1rem }
 .workspace .forecast text { font: 12px var(--mono); fill: var(--t) }
 .workspace code { overflow-wrap: anywhere }
+.workspace .metric-strip {display:flex;flex-wrap:wrap;border-block:1px solid var(--b);margin:1rem 0 1.5rem}
+.workspace .metric-display {flex:1 1 11rem;margin:0;padding:1rem 1rem 1rem 0}
+.workspace .metric-display dt {font-size:.875rem;color:var(--m)}
+.workspace .metric-display dd {display:flex;align-items:baseline;gap:.45rem;margin:0;white-space:nowrap}
+.workspace .metric-display strong {font:600 clamp(1.7rem,3vw,2.7rem)/1.25 var(--sans);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.workspace .metric-display:first-child strong {color:var(--a)}
+.workspace .metric-display small {display:block;margin-top:.25rem;font: .8rem/1.45 var(--sans);color:var(--m)}
+.workspace .metric-unit {font-size:.9rem;color:var(--m)}
+.workspace :is(td,.forecast text,.stat,#summary,#breakdown,#parts button) {font-family:var(--mono);font-variant-numeric:tabular-nums}
+.workspace #result {font:600 clamp(1.4rem,2.5vw,2rem)/1.25 var(--sans);font-variant-numeric:tabular-nums}
+.workspace #modules article {background:transparent;border-width:1px 0 0;border-radius:0;padding-inline:0}
+.workspace #modules a {text-decoration-thickness:1px;text-underline-offset:.25em}
+.workspace :is(button,a,summary) {transition:background-color .12s,color .12s}
+@media(prefers-reduced-motion:reduce){.workspace :is(button,a,summary){transition:none}}

@@ -13,3 +13,14 @@
 .workspace .facility-layout td {font-variant-numeric:tabular-nums}
 .workspace .facility-layout h3 {margin:.8rem 0 .3rem}
 @media(max-width:940px){.workspace .facility-layout{grid-template-columns:minmax(0,1fr)}}
+
+.workspace .brief-layout {display:grid;grid-template-columns:minmax(0,2fr) minmax(13rem,1fr);gap:clamp(1rem,3vw,2.25rem);align-items:center}
+.workspace #view>.panel {background:transparent;border:0;padding:0}
+.workspace .facility-layout>.panel:first-child {background:transparent;border:0;padding:0}
+.workspace .facility-layout details {margin:1rem 0;padding:.65rem}
+.workspace .facility-layout>.panel:last-child {border-inline-start:3px solid var(--a)}
+.workspace .facility-map a[data-state=failed]>g {fill:#f4dfd8;stroke-width:3}
+.workspace .facility-map a[data-state=failed]>g>path:first-child {fill:#e2ae9e}
+.workspace .facility-map a[aria-current=true]>g {filter:drop-shadow(0 0 2px var(--a))}
+.workspace #view summary {font-weight:600}
+@media(max-width:780px){.workspace .brief-layout{grid-template-columns:minmax(0,1fr)}}
