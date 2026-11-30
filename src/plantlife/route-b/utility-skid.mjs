@@ -4,7 +4,7 @@ export function utilitySkid(id,c,supply,{box,cyl,tube,add}){
  const at=(x,y,z)=>[supply[0]+x,y,supply[2]+z],up=[0,1,0],xAxis=[1,0,0],zAxis=[0,0,1];
  if(id==='CW-R'){
   const end=at(-2.4,.74,.56);
-  const bend=[[c[0]+.15,c[1],c[2]],[c[0]+.47,c[1],c[2]],[c[0]+.47,c[1],end[2]+1.12],[end[0],c[1],end[2]+1.12],[end[0],end[1],end[2]+1.12],end];
+  const bend=[[c[0]-.1,c[1],c[2]],[c[0]+.47,c[1],c[2]],[c[0]+.47,c[1],end[2]+1.12],[end[0],c[1],end[2]+1.12],[end[0],end[1],end[2]+1.12],end];
   tube(bend,.105,'return',12);cyl(end,zAxis,.12,.17,'alloy');return;
  }
  box(at(-1.5,.10,0),[3.1,.20,1.65],'concrete');

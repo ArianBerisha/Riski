@@ -32,7 +32,7 @@ export function serviceStudy(s,action='base'){
    return at(m).indices[id];
   };
   let end=calendarEnd,reason='calendar',censored=false;
-  if(physical){let crossing=null;for(let m=now;m<=Math.min(calendarEnd,120);m++){if(condition(m)<=basis.threshold){crossing=m;break}}
+  if(physical){let crossing=null;for(let m=0;m<=Math.min(calendarEnd,120);m++){if(condition(m)<=basis.threshold){crossing=m;break}}
    if(crossing!==null){end=crossing;reason='condition'}else if(end>120){end=120;reason='model-range';censored=true}}
   const rul=Math.max(0,end-now),history=[{month:installed,type:newUnit?action:'commission'}];
   for(let m=installed+interval;m<=now;m+=interval){if(affected&&m>=0)break;history.push({month:m,type:'inspect'})}
@@ -46,13 +46,13 @@ export function serviceStudy(s,action='base'){
    return running.q>0?basis.hours/12:0};
   let hours=0;for(let m=installed;m<now;m++)hours+=duty(m);
   // Calendar hours in service, not cumulative run time, are used by the calendar proxy.
-  const pastStart=Math.max(installed,now-24),futureEnd=Math.max(now,Math.min(end,now+60,physical?120:Infinity));
+  const pastStart=Math.max(installed,now-24),futureEnd=Math.max(now,end);
   const points=[];for(let m=pastStart;m<=futureEnd;m++)points.push({month:m,h:condition(m)});
   const result={id,physical,installed,life,interval,hours,condition:condition(now),rul,end,reason,censored,
    history,next,review,points,now,asOf:dateAt(now),method:physical?'solver-index':'calendar-proxy'};
   records.set(id,result);return result;
  }
- const evaluated=outlook(s,action),conditional=evaluated.months===null?outlook({...s,proof:'fixture-pass',reserve:true},action):evaluated;
+ const evaluated=outlook(s,action),conditional=evaluated.months===null&&s.proof!=='failed'?outlook({...s,proof:'fixture-pass',reserve:true},action):evaluated;
  return {s,action,current,asset,evaluated,conditional,
   maintenance:()=>[...objects.keys()].map(asset).filter(Boolean).sort((a,b)=>a.next-b.next||a.id.localeCompare(b.id))};
 }
