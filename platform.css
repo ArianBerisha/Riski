@@ -1,1 +1,63 @@
-:root{font:16px/1.5 system-ui,sans-serif;color:#142d37;background:#edf3f3;--ink:#12313b;--green:#00695e;--line:#b6caca}*{box-sizing:border-box}body{margin:0}header{background:var(--ink);color:white;display:flex;align-items:center;gap:1.5rem;padding:1rem max(4vw,16px)}header a{color:white;text-decoration:none}.brand{font-weight:800;font-size:1.7rem;margin-right:auto}main{max-width:84rem;margin:auto;padding:2rem max(3vw,14px)}h1{font-size:clamp(2rem,4vw,3.8rem);line-height:1.1;margin:.25em 0}h2{font-size:1.25rem}.hero{border-left:6px solid #e39b43;padding:1rem 2rem;background:var(--ink);color:white}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr));gap:1rem}.panel,article,details{background:white;border:1px solid var(--line);border-radius:.5rem;padding:1rem;margin:1rem 0}.tools,nav{display:flex;gap:.6rem;flex-wrap:wrap;align-items:end}button,select,input{font:inherit;padding:.45rem .7rem;border:1px solid #8da7aa;border-radius:.3rem;max-width:100%}button{cursor:pointer;background:white;color:var(--ink)}button[aria-pressed=true],button:hover{background:#d6ebe6}label{display:grid;gap:.25rem;font-size:.95rem}a{color:var(--green)}:focus-visible{outline:3px solid #cf7510;outline-offset:2px}.map{width:100%;height:auto;max-height:28rem;background:#e8f3f0}.scroll{overflow:auto}table{border-collapse:collapse;width:100%}th,td{text-align:start;padding:.45rem;border-bottom:1px solid var(--line)}.stat{font-size:1.15rem;font-weight:650}.note{border-left:4px solid #d88a34;padding-left:.8rem}iframe{display:block;width:100%;height:78vh;border:1px solid var(--line)}@media(max-width:600px){header{gap:.7rem}.hero{padding:1rem}main{padding-top:1rem}}
+@import url("./design-tokens.css");
+
+/* Deliberately separate from classic .active, .view and mobile nav.open. */
+.workspace, .workspace * { box-sizing: border-box }
+.workspace { margin: 0; background: var(--bg); color: var(--t); font: 16px/1.55 var(--sans) }
+.workspace > header {
+  position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap;
+  align-items: center; gap: .5rem 1.5rem; min-height: 68px;
+  padding: .5rem max(24px, calc((100% - var(--measure)) / 2));
+  background: var(--bg); border-bottom: 1px solid var(--b);
+}
+.workspace main { max-width: var(--measure); margin: auto; padding: 48px 24px 80px }
+.workspace :is(.brand, header > strong) { margin-inline-end: auto; font-size: 1.375rem; font-weight: 700; letter-spacing: .035em; color: var(--t) }
+.workspace .brand::after { content: ""; display: inline-block; vertical-align: super; width: 6px; height: 6px; background: var(--a); border-radius: 50% }
+.workspace header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--m); text-decoration: none }
+.workspace a { color: var(--ah); text-underline-offset: .2em }
+.workspace a:hover { color: var(--a); text-decoration: underline }
+.workspace :is(h1,h2) { line-height: 1.12; color: var(--t) }
+.workspace h1 { font-size: clamp(2rem,4vw,3.4rem); letter-spacing: -.035em; margin: .25em 0 }
+.workspace h2 { font-size: 1.35rem; margin: 0 0 .75rem }
+.workspace small { color: var(--m); font: .8rem/1.4 var(--mono) }
+.workspace .hero { border-bottom: 1px solid var(--b); padding: 1rem 0 2rem }
+.workspace .hero p { color: var(--m); max-width: 62ch }
+.workspace .grid, .workspace .layout { display: grid; gap: 1rem; align-items: start; grid-template-columns: repeat(auto-fit,minmax(min(100%,21rem),1fr)) }
+.workspace .layout { grid-template-columns: minmax(0,3fr) minmax(0,2fr) }
+.workspace :is(.panel,article,aside,details,.baseline-panel) { min-width: 0; margin: 1rem 0; padding: clamp(1rem,2vw,1.5rem); background: var(--e); border: 1px solid var(--b); border-radius: var(--r) }
+.workspace article small { color: var(--ah) }
+.workspace :is(.tools,nav,.controls) { display: flex; flex-wrap: wrap; align-items: end; gap: .65rem }
+.workspace #tabs { padding-block: 1rem; border-bottom: 1px solid var(--b) }
+.workspace label { min-width: 0; display: grid; gap: .35rem; font-size: .9rem; font-weight: 600 }
+.workspace :is(button,input,select) { max-width: 100%; min-height: 44px; padding: .4rem .8rem; font: inherit; color: var(--t); background: var(--e); border: 1px solid var(--b); border-radius: var(--r) }
+.workspace input[type=checkbox] { width: 1.4rem; min-height: 1.4rem; accent-color: var(--a) }
+.workspace :is(button,summary) { cursor: pointer }
+.workspace button:hover { border-color: var(--m); background: var(--s) }
+.workspace :is(#search > button,button[aria-pressed=true]) { color: var(--on-accent); background: var(--a); border-color: var(--a) }
+.workspace :is(#search > button,button[aria-pressed=true]):hover { background: var(--ah) }
+.workspace button:disabled { color: var(--m); background: var(--s); border-color: var(--b); cursor: wait }
+.workspace :focus-visible { outline: 2px solid var(--ah); outline-offset: 3px }
+.workspace .note { border-inline-start: 3px solid var(--a); padding-inline-start: 1rem; color: var(--m) }
+.workspace .stat { color: var(--ah); font-size: 1.25rem; font-weight: 600 }
+.workspace :is(table,.stat,#summary,#breakdown) { font-variant-numeric: tabular-nums }
+.workspace .scroll { overflow-x: auto }
+.workspace table { width: 100%; border-collapse: collapse }
+.workspace :is(th,td) { text-align: start; vertical-align: top; border-bottom: 1px solid var(--b); padding: .5rem .65rem }
+.workspace th { font-size: .85rem; background: var(--s) }
+.workspace pre { font-family: var(--mono); white-space: pre-wrap; overflow-wrap: anywhere }
+.workspace .map, .workspace .layout svg { width: 100%; height: auto; display: block; background: var(--s); border-radius: var(--r) }
+.workspace .map { max-height: 28rem }
+.workspace svg text { fill: var(--t); font-family: var(--sans) }
+/* SVG presentation attributes describe states. Only recolour neutral and selection marks. */
+.workspace #map polyline[stroke="#b34c11"] { stroke: var(--a) }
+.workspace .map [fill="#ffe5ae"] { fill: var(--e); stroke: var(--a); stroke-width: 4 }
+.workspace .layout .pipe { fill: none; stroke: var(--m); stroke-width: 6 }
+.workspace #symbols rect { fill: var(--e); stroke: var(--m); stroke-width: 2 }
+.workspace #symbols text { text-anchor: middle; font-size: 15px }
+.workspace #symbols :is(.active,:focus-visible) rect { stroke: var(--a); stroke-width: 4 }
+.workspace .map a:focus-visible > :first-child { stroke: var(--ah); stroke-width: 5 }
+.workspace #parts button { text-align: start; white-space: normal; overflow-wrap: anywhere }
+@media (max-width: 880px) {
+  .workspace > header { position: static; gap: .25rem .9rem; padding-inline: 16px }
+  .workspace main { padding: 28px 16px 56px }
+  .workspace .layout { grid-template-columns: minmax(0,1fr) }
+}

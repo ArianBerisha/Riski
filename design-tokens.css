@@ -1,0 +1,16 @@
+/* Original RISKⁱ palette. Tokens only: importing this file must not lay out a page. */
+:root {
+  --bg: #F7F5F0;
+  --e: #FBFAF7;
+  --s: #F0EEE8;
+  --t: #23231F;
+  --m: #5F5D56;
+  --b: #D4D0C6;
+  --a: #C63C25;
+  --ah: #A93220;
+  --r: 4px;
+  --sans: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", Consolas, monospace;
+  --on-accent: white;
+  --measure: 1180px;
+}
