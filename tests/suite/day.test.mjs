@@ -36,5 +36,4 @@ test('unexpected catalog bytes, invalid car attributes and duplicate IDs rejecte
   await assert.rejects(catalog(new Uint8Array([0])));
   assert.equal(assess([{...car,road:'invalid'}],d).state,'invalid');
   assert.equal(assess([car,car],d).state,'invalid');
-  assert.equal(assess([car,car],d).state,'invalid');
 });

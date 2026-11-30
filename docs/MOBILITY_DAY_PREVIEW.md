@@ -8,10 +8,39 @@ Lokal per HTTP starten (wie v8.2), dann `suite.html#mobility` öffnen. HTTPS ode
 
 Die Komplementaggregation bleibt erhalten, außer wenn ein positiver Einzelbeitrag numerisch auf Tagesnull ausgelöscht würde. Nur dann nutzt die neue Modellversion die äquivalente `log1p`/`expm1`-Auswertung. Bei Pkw `n=1e-12` bleibt dadurch der Tageswert für Tod `2.0000000000000002e-21` statt `0`. Keine Neukalibrierung, kein neuer Sicherheitsgrenzwert. Der AP1-Snapshot wird nicht aktualisiert.
 
-## Abnahme und Grenzen
+## Nachweis – 2026-11-30, PR #6
 
-`node --test tests/suite/*.test.mjs`: 6/6 bestanden unter Node v24.22.3. Statusprüfung für alle 23 Modi; numerischer Direktvergleich mit `calc()`/`total()` aus der bytegeprüften Originaldatei für alle 108 Kombinationen von Straße, Gurt, Sitz, Fahrzeugalter und ESC bei `n=20` sowie Bus, Zug, Flugzeug, gemischte berechenbare Tage und Teilstrecken. Beabsichtigte Abweichungen werden separat getestet. Der historische AP1-Runner auf seinem unveränderten Stand bestand ebenfalls (5 pr / 15 calc / 20 total). Syntax der Ansichts-/Shellmodule geprüft. Das ist keine empirische Validierung.
+- **Bestanden:** `node --test tests/suite/*.test.mjs` (6/6). Statusprüfung für alle 23 Modi, Direktvergleich der unveränderten Pfade für 108 Pkw-Kombinationen und generische Modi. Kein UI-Nachweis.
+- **Nur Syntax geprüft:** `python -m py_compile tests/suite/browser_acceptance.py`.
+- **Blockiert vor Browserstart:** Der Playwright-Runner endete mit `ModuleNotFoundError: No module named 'playwright'`. Weder ein nutzbares Chromium/Firefox noch pip/npm waren verfügbar. Der reguläre `venv`-Versuch scheiterte an `ensurepip`, `plotly_get_chrome` am fehlenden Kaleido; Paket-/Browser-Hosts waren nicht per DNS auflösbar. Die vorhandene Edge-Installation ist für den Prozess nicht ausführbar. Kein Ausweichen auf privilegierte Identitäten oder entfernte Browserdienste.
+- **Nicht abgenommen:** Alle acht Browserkriterien unten. Es gibt keinen Chromium-Versionsnachweis, Screenshot oder erfolgreichen Download dieses Laufs. Kein bestätigter Produktfehler aus diesem Versuch. Die bisherige Smoke-Seite prüft nur einen abgefangenen Blob, keinen Dateidownload; der zusätzliche Abnahmetest schließt diese Testlücke auf einem geeigneten Runner.
 
-Browserabnahme: Repository aus seinem Elternverzeichnis unter dem Projektpfad `/Riski/` per `python3 -m http.server 8783 --bind 127.0.0.1` bereitstellen. In einem frischen, temporären Browserprofil `http://127.0.0.1:8783/Riski/tests/suite/smoke.html` öffnen und `SUITE_PASS` abwarten. Der Test prüft leere Eingabe, Null, unbekannt, Teilwert, Speichern, Reload, DE/EN und die JSON-Daten des Downloads, nicht das Speichern durch den Downloadmanager. Nur Loopback; der Test hinterlässt isolierte Testdaten im temporären Profil. Hier war der Browser nicht ausführbar. Das Einchecken eines automatischen GitHub-Workflows wurde mit HTTP 403 abgewiesen. Vor Übernahme Browserlauf nachweisen und die bestehende Release-CI getrennt ergänzen.
+## Reproduzierbare Browserabnahme (kein GitHub-Workflow erforderlich)
 
-Bewusst separat: alte Profile/Kalender/Heatmap verbleiben im klassischen Einstieg. Keine Migration oder Offline-Freigabe der Preview, kein Plant-Safety-Modul. Nächste Abnahme: Browsernachweis und Integration der gespeicherten Tage in die neue Heatmap vor Ablösung der alten Hauptansicht.
+Aus dem Checkout von `feature/suite-mobility-day`, auf einem autorisierten Rechner mit Python, pip und Chromium-Systembibliotheken, ohne Python-Optimierung (`-O`):
+
+```sh
+python3 -m venv .venv-browser
+.venv-browser/bin/python -m pip install playwright==1.56.0
+.venv-browser/bin/python -m playwright install chromium
+.venv-browser/bin/python tests/suite/browser_acceptance.py
+```
+
+Der Test startet selbst einen HTTP-Server auf einem freien Loopback-Port mit Projektpräfix `/Riski/`, einen neuen Chromium-Kontext und ein temporäres Downloadverzeichnis. Keine fremden Browserprofile, kein Deployment, keine Anwendungsdaten an Dritte. Exitcode 0 und die abschließende `PASS Chromium ...`-Zeile sind erforderlich. Bei einem Fehler gilt der Lauf als nicht bestanden. Commit-SHA, Kommando, Exitcode und Versionszeile bzw. ersten Fehler im PR festhalten.
+
+| Schritt | Abnahmekriterium (nicht als beobachtetes Ergebnis lesen) |
+|---|---|
+| 1 Einstieg | `/Riski/suite.html#mobility` antwortet erfolgreich; Überschrift und leerer Zustand erscheinen. |
+| 2 Pkw | Leeres Feld wird nicht übernommen; bestätigte 0 km ergeben 0 µMort. Standard-Pkw mit 20 km zeigt 0,04 µMort. |
+| 3 Fahrrad | 20 km ohne Rate nennen den Ausschlussgrund; Fahrrad allein hat keinen Todesgesamtwert. |
+| 4 Teilwert | Gemischter Tag zeigt ausdrücklich nur den berechenbaren Anteil. Export enthält `coveredValue`, aber kein `totalValue`. |
+| 5 Speichern | Ein gespeicherter Tag mit beiden Aktivitäten. |
+| 6 Reload | Beide Aktivitäten, Teilwert und gespeicherter Tag bleiben erhalten. |
+| 7 Sprache | DE → EN → DE; Dokumentensprache und sichtbare Ergebnisse wechseln. |
+| 8 Export | Tatsächliche Datei `riski-mobility-day.json` für beide Sprachen empfangen und parsen. IDs, Ursachen, Rohwert für Tod, Verlauf und sichtbare Werte aller vier Endpunkte im jeweiligen Zahlenformat vergleichen. Keine Überschreibung der Download-API. |
+
+## CI-403: Diagnose, keine Rechteänderung
+
+Beobachtet: GitHub lehnte das Anlegen des Git-Trees mit `.github/workflows/suite-checks.yml` mit `403 Resource not accessible by personal access token` ab. Reguläre Code-/Dokumentations-Commits auf demselben Branch ohne Workflow waren erfolgreich. Das geschah **vor** einer Actions-Ausführung. GitHubs [REST-Diagnose](https://docs.github.com/en/rest/using-the-rest-api/troubleshooting-the-rest-api#resource-not-accessible) ordnet die Meldung unzureichenden Token-Berechtigungen zu. Wahrscheinlich fehlt die wirksame Berechtigung zum Schreiben von Workflow-Dateien. Der Connector zeigt weder konkrete Token-Grants noch den Antwortheader `X-Accepted-GitHub-Permissions`; Tokenkonfiguration und mögliche Richtlinien sind daher nicht abschließend unterscheidbar. Ein Repository-Verantwortlicher kann die Berechtigung der vorhandenen Integration regulär prüfen. Weder erneuter Schreibversuch auf einen Workflow-Pfad noch Tokenwechsel oder Änderung einer Richtlinie.
+
+Profile/Kalender/Heatmap verbleiben im klassischen Einstieg. Keine Migration oder Offline-Freigabe der Preview, kein Plant-Safety-Modul. Vor Ablösung der alten Hauptansicht: Browserabnahme und separate Heatmap-Integration.
