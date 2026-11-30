@@ -3,12 +3,15 @@ import {tags,index,model3D} from './spatial.mjs';
 import {renderer} from './gpu.mjs';
 import {initial,frame,fit,zoom,pan,orbit,blend} from './orbit.mjs';
 import {stateOf} from './drawing.mjs';
+import {lineTemperature} from './lifecycle.mjs';
 export function stateBytes(r,selected){
  const near=new Set([...selected].flatMap(adjacent)),bytes=new Uint8Array(512);
  for(const [id,o] of objects){const i=index.get(id)*4,s=stateOf(o,r);
  bytes[i]=selected.has(id)?255:near.has(id)?128:0;
  bytes[i+1]=({critical:2,failed:2,degraded:1,maintenance:3,isolated:4,standby:4,closed:4,idle:4})[s]??0;
- bytes[i+2]=r.line[id]?.q>0?Math.max(1,Math.min(255,Math.round(r.line[id].v/3*255))):0;bytes[i+3]=255}return bytes;
+ bytes[i+2]=r.line[id]?.q>0?Math.max(1,Math.min(255,Math.round(r.line[id].v/3*255))):0;
+ // Alpha encodes a deliberate treatment mark (no fabricated maintenance feedback).
+ bytes[i+3]=({clean:'HX-101',overhaul:'P-101A',replace:'P-101A',resize:'L-109'})[r.action]===id?255:0}return bytes;
 }
 const presetIds={reactor:['R-101','J-101','TT-101'],primary:groups.primary,secondary:groups.secondary,pumps:['P-101A','P-101B','SH-101','DH-101'],hx:groups.exchanger};
 export function createTwin({t,selectId,connect,toPid}){
@@ -21,7 +24,7 @@ export function createTwin({t,selectId,connect,toPid}){
  const reduce=matchMedia('(prefers-reduced-motion: reduce)'),clone=c=>({...c,target:[...c.target]}),aspect=()=>Math.max(.15,canvas.clientWidth/Math.max(1,canvas.clientHeight));
  const remember=()=>{history.push(clone(c));if(history.length>18)history.shift();back.disabled=false};
  function transition(next,save=true){if(save)remember();anim={from:clone(c),to:next,start:performance.now()};if(reduce.matches){c=next;anim=null}invalidate()}
- function preset(id){let next=fit(data.bounds,presetIds[id]??[],aspect(),initial());if(id==='front')next={...next,az:0,el:.14};if(id==='side')next={...next,az:Math.PI/2,el:.16};if(id==='top')next={...next,az:0,el:1.535};transition(next)}
+ function preset(id){let next=initial();if(id==='front')next={...next,az:0,el:.14};if(id==='side')next={...next,az:Math.PI/2,el:.16};if(id==='top')next={...next,az:0,el:1.535};transition(fit(data.bounds,presetIds[id]??[],aspect(),next))}
  menu.onchange=()=>{if(data)preset(menu.value)};const focus=btn(t('Auswahl fokussieren','Focus selection'),()=>transition(fit(data.bounds,selection,aspect(),c))),neighbors=btn(t('Verbindungen wählen','Select connections'),()=>connect(new Set([...selection,...[...selection].flatMap(adjacent)])));
  const back=btn(t('Vorherige Ansicht','Previous view'),()=>{const p=history.pop();if(p)transition(p,false);back.disabled=!history.length});back.disabled=true;
  btn(t('Gesamtansicht','Fit plant'),()=>{menu.value='full';preset('full')});const motion=btn(t('Durchfluss','Flow markers'),()=>{flow=!flow;motion.setAttribute('aria-pressed',String(flow));invalidate()});motion.setAttribute('aria-pressed','true');
@@ -33,7 +36,7 @@ export function createTwin({t,selectId,connect,toPid}){
  const flags=()=>({hover,selection:!!selection.size,time:phase,flow});
  const ndc=e=>{const b=canvas.getBoundingClientRect();return [2*(e.clientX-b.left)/b.width-1,1-2*(e.clientY-b.top)/b.height]};
  const hit=p=>gpu?.draw(frame(c,aspect()),flags(),p)??0;
- function tagTip(id,x,y){const tag=tags[id];tip.hidden=!tag;if(tag){tip.textContent=`${tag} · ${stateOf(objects.get(tag),caseData)}`;tip.style.left=Math.max(2,Math.min(stage.clientWidth-150,x+10))+'px';tip.style.top=Math.max(2,Math.min(stage.clientHeight-32,y+10))+'px'}}
+ function tagTip(id,x,y){const tag=tags[id];tip.hidden=!tag;if(tag){const o=objects.get(tag),l=caseData.line[tag],tmp=l?lineTemperature(o,caseData):null;tip.textContent=`${tag} · ${stateOf(o,caseData)}`+(l?` · ${l.q.toFixed(1)} m³/h`:'')+(Number.isFinite(tmp)?` · ${tmp.toFixed(1)} °C`:'');tip.style.left=Math.max(2,Math.min(stage.clientWidth-tip.offsetWidth-2,x+10))+'px';tip.style.top=Math.max(2,Math.min(stage.clientHeight-tip.offsetHeight-2,y+10))+'px'}}
  function invalidate(){dirty=true;if(!raf&&visible&&inScreen&&!document.hidden&&!failed)raf=requestAnimationFrame(draw)}
  function draw(now){raf=0;if(!visible||!inScreen||document.hidden||failed||!gpu)return;const px=Math.min(1.75,devicePixelRatio||1),w=Math.max(1,Math.round(canvas.clientWidth*px)),h=Math.max(1,Math.round(canvas.clientHeight*px));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;dirty=true}
  if(initialFit){c=fit(data.bounds,[],aspect(),c);initialFit=false}if(anim){const x=Math.min(1,(now-anim.start)/320);c=blend(anim.from,anim.to,x*x*(3-2*x));if(x===1)anim=null;dirty=true}
@@ -50,5 +53,5 @@ export function createTwin({t,selectId,connect,toPid}){
  canvas.addEventListener('wheel',e=>{e.preventDefault();anim=null;zoom(c,Math.exp(Math.max(-300,Math.min(300,e.deltaY))*.002));invalidate()},{passive:false});
  canvas.onkeydown=e=>{const step={ArrowLeft:[-24,0],ArrowRight:[24,0],ArrowUp:[0,-24],ArrowDown:[0,24]}[e.key];if(step){anim=null;if(e.shiftKey)pan(c,...step,canvas.clientHeight);else orbit(c,...step)}else if(['+','=','-'].includes(e.key))zoom(c,e.key==='-'?1.18:.85);else if(e.key==='Home')preset('full');else if(e.key==='Escape')connect(new Set());else return;e.preventDefault();invalidate()};
  const resize=new ResizeObserver(invalidate);resize.observe(stage);const observer=new IntersectionObserver(([e])=>{inScreen=e.isIntersecting;if(inScreen)invalidate()});observer.observe(stage);document.addEventListener('visibilitychange',invalidate);reduce.addEventListener('change',invalidate);
- return {element:wrap,update(r,sel,m){caseData=r;selection=new Set(sel);multi=m;visible=true;hover=0;tip.hidden=true;if(!gpu&&!failed)init();else upload();focus.disabled=neighbors.disabled=!selection.size||failed;invalidate()},hide(){visible=false;cancelAnimationFrame(raf);raf=0;point=null;hover=0;tip.hidden=true},dispose(){this.hide();observer.disconnect();resize.disconnect();reduce.removeEventListener('change',invalidate);document.removeEventListener('visibilitychange',invalidate);reduce.removeEventListener('change',invalidate);gpu?.dispose();gpu=null}};
+ return {element:wrap,update(r,sel,m){caseData=r;selection=new Set(sel);multi=m;visible=true;hover=0;tip.hidden=true;if(!gpu&&!failed)init();else upload();focus.disabled=neighbors.disabled=!selection.size||failed;invalidate()},hide(){visible=false;cancelAnimationFrame(raf);raf=0;point=null;hover=0;tip.hidden=true},dispose(){this.hide();observer.disconnect();resize.disconnect();reduce.removeEventListener('change',invalidate);document.removeEventListener('visibilitychange',invalidate);gpu?.dispose();gpu=null}};
 }
