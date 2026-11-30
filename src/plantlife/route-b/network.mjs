@@ -20,7 +20,7 @@ const sensors=[
  ['SI-101A','P-101A','rpmA',425,52],['SI-101B','P-101B','rpmB',457,403]
 ];
 export const instruments=sensors.map(([id,on,signal,x,y])=>({id,on,signal,x,y,kind:'instrument',de:id,en:id}));
-// ID, directed endpoints, flow path, equivalent straight length (m), nominal size, summed local K, drawing bends.
+// ID, directed endpoints, flow path, straight length (m), nominal size, summed local K, drawing bends.
 const register=[
  ['L-101','J-101','ST-101','primary',9,100,1],['L-102','ST-101','SH-101','primary',6,100,.7],
  ['L-103A','SH-101','XV-101A','A',4,80,.7,[[310,125]]],['L-104A','XV-101A','P-101A','A',3,80,.5],['L-105A','P-101A','NRV-101A','A',4,80,2],['L-106A','NRV-101A','DH-101','A',6,80,1,[[660,125]]],
@@ -29,11 +29,11 @@ const register=[
  ['L-110','DH-101','BV-101','closed',7,50,2,[[690,245],[690,55]]],['L-111','BV-101','SH-101','closed',8,50,2,[[295,55],[295,245]]],
  ['L-112','SH-101','EV-101','aux',4,40,1,[[310,365],[210,365]]],['L-113','ST-101','DV-101','aux',2,25,1,[[264,245],[264,390]]],
  ['L-114','XV-103','AV-101','aux',2,25,1,[[805,245]]],['L-115','EV-101','RV-101','aux',2,40,1,[[85,380]]],
- ['L-201','CW-S','SH-201','utility',10,100,1],['L-202','SH-201','CV-201','DH-201','utility',8,100,.7],['L-203','CV-201','HX-101','utility',15,100,3,[[915,475]]],
+ ['L-201','CW-S','SH-201','utility',10,100,1],['L-202','SH-201','CV-201','utility',8,100,.7],['L-203','CV-201','HX-101','utility',15,100,3,[[915,475]]],
  ['L-204','HX-101','DH-201','utility',14,100,1,[[1050,245]]],['L-205','DH-201','CW-R','utility',9,100,1],
  ['L-206','SH-201','BV-201','closedCW',8,50,2,[[762,475],[762,550]]],['L-207','BV-201','DH-201','closedCW',6,50,1,[[1050,550]]]
 ];
-export const lines=register.map(([id,from,to,path,length,dn,K,bends=[]])=>({id,from,to,path,length,dn,K,bends,kind:'line',material:'316L',designBar:6,designC:80,roughnessM:.000045,insulated:['primary','A','B'].includes(path),fluid:'water',innerM:dn/1000}));
+export const lines=register.map(([id,from,to,path,length,dn,K,bends=[]])=>{if(!Number.isFinite(length)||length<=0||!Number.isFinite(dn)||dn<=0||!Number.isFinite(K)||K<0||!Array.isArray(bends)||![from,to].every(tag=>assets.some(a=>a.id===tag)))throw Error(id);return {id,from,to,path,length,dn,K,bends,kind:'line',material:'316L',designBar:6,designC:80,roughnessM:.000045,insulated:['primary','A','B'].includes(path),fluid:'water',innerM:dn/1000}});
 export const objects=new Map([...assets,...instruments,...lines].map(o=>[o.id,o]));
 export const groups={primary:lines.filter(l=>!['utility','closedCW'].includes(l.path)).map(l=>l.id),secondary:lines.filter(l=>['utility','closedCW'].includes(l.path)).map(l=>l.id),suction:['SH-101','L-102','L-103A','L-103B'],discharge:['DH-101','L-106A','L-106B','L-107'],jacket:['R-101','J-101','L-101','L-109'],exchanger:['HX-101','L-108','L-109','L-203','L-204']};
 export function adjacent(id){const o=objects.get(id);if(!o)return [];if(o.kind==='line')return [o.from,o.to];if(o.on)return [o.on];return [...lines.filter(l=>l.from===id||l.to===id).map(l=>l.id),...instruments.filter(s=>s.on===id).map(s=>s.id),...(id==='R-101'?['J-101']:id==='J-101'?['R-101']:[])];}
