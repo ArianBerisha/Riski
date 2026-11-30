@@ -50,7 +50,10 @@ def distances(X,a):
 
 def metrics(scores,labels,threshold):
     y=np.asarray(labels,bool);p=np.asarray(scores)>threshold
-    tp,fp,tn,fn=[int(z.sum()) for z in [y&p,~y&p,~y&~p])
+    tp=int(np.count_nonzero(y & p))
+    fp=int(np.count_nonzero(~y & p))
+    tn=int(np.count_nonzero(~y & ~p))
+    fn=int(np.count_nonzero(y & ~p))
     ratio=lambda n,d:n/d if d else None
     return dict(tp=tp,fp=fp,tn=tn,fn=fn,precision=ratio(tp,tp+fp),recall=ratio(tp,tp+fn),
                 f1=ratio(2*tp,2*tp+fp+fn),falsePositiveRate=ratio(fp,fp+tn))
