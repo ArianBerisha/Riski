@@ -1,1 +1,12 @@
-const C='riski-full-v820',A=['./','index.html','styles.css','app.js','data/registry.json','docs/Personal_Quantitative_Risk_Assessment_PQRA.pdf'];self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(A)))});self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>clients.claim())));self.addEventListener('fetch',e=>e.respondWith(fetch(e.request).catch(()=>caches.match(e.request))));
+// A coherent offline shell; no location queries or remote map requests are intercepted.
+const base=self.registration.scope,prefix='riski-platform:'+base+':',version=prefix+'engineering-1';
+const files=['./','index.html','platform.html','platform.css','routes.html','engineering.html','app.js','styles.css','data/registry.json','manifest.webmanifest','docs/Personal_Quantitative_Risk_Assessment_PQRA.pdf','plantlife.html','src/platform/ui.mjs','src/platform/preferences.mjs','src/mobility/model.mjs','src/routes/providers.mjs','src/routes/osm.mjs','src/routes/viewport.mjs','src/routes/analysis.mjs','src/routes/workspace.mjs','src/plantlife/model.mjs','src/plantlife/view.mjs','src/plantlife/operations.mjs','src/plantlife/studio.mjs'];
+const urls=new Set(files.map(p=>new URL(p,base).href));
+self.addEventListener('install',e=>e.waitUntil(caches.open(version).then(c=>c.addAll([...urls]))));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==version&&k.startsWith(prefix)).map(k=>caches.delete(k))))));
+self.addEventListener('fetch',e=>{
+  if(e.request.method!=='GET')return;
+  const u=new URL(e.request.url);u.search='';u.hash='';
+  if(!urls.has(u.href))return;
+  e.respondWith(fetch(e.request).catch(async()=>await (await caches.open(version)).match(u.href) || Response.error()));
+});

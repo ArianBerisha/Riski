@@ -1,4 +1,7 @@
-export const en=new URLSearchParams(location.search).get('lang')==='en';
+import {language} from './preferences.mjs';
+let preferences;
+try{preferences=globalThis.sessionStorage}catch{}
+export const en=language(location.search,preferences)==='en';
 export const t=(de,english)=>en?english:de;
 export const num=(v,n=2)=>Number(v).toLocaleString(en?'en':'de',{maximumFractionDigits:n});
 export function node(tag,text){const e=document.createElement(tag);if(text!=null)e.textContent=text;return e}
@@ -12,4 +15,5 @@ export function shell(){
   const logo=link('RISKⁱ','platform.html'+lng);logo.className='brand';
   const lang=new URL(location.href);lang.searchParams.set('lang',en?'de':'en');
   header.append(logo,link('Mobility','routes.html'+lng),link('PlantLife','engineering.html'+lng),link(en?'Deutsch':'English',lang.href));
+  if(globalThis.navigator?.serviceWorker)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
