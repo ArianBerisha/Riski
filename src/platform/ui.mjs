@@ -12,7 +12,8 @@ export function field(text,input){const e=node('label',text);e.append(input);ret
 export function shell(){
   document.documentElement.lang=en?'en':'de';
   const lng=en?'?lang=en':'',header=document.querySelector('header');
-  const logo=link('RISKⁱ','platform.html'+lng);logo.className='brand';
+  const logo=link('','platform.html'+lng);logo.className='brand';logo.setAttribute('aria-label','RISKⁱ');
+  const word=node('span','RISK');word.className='wordmark';word.append(node('sup','i'),node('i'));logo.append(word);
   const lang=new URL(location.href);lang.searchParams.set('lang',en?'de':'en');
   header.append(logo,link('Mobility','routes.html'+lng),link('PlantLife','engineering.html'+lng),link(en?'Deutsch':'English',lang.href));
   if(globalThis.navigator?.serviceWorker)navigator.serviceWorker.register('./sw.js').catch(()=>{});
