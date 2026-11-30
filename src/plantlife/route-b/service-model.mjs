@@ -1,4 +1,4 @@
-import {objects} from './network.mjs';
+import {objects,lines} from './network.mjs';
 import {solve,basis} from './solver.mjs';
 import {outlook} from './lifecycle.mjs';
 // Illustrative fleet policy: commissioning month relative to Jan 2026, calendar reference life,
@@ -44,13 +44,15 @@ export function serviceStudy(s,action='base'){
   if(check!==null&&check<=now){history.push({month:check,type:'inspect',kind:'follow-up'});history.sort((a,b)=>a.month-b.month)}
   const next=check!==null&&check>now?Math.min(check,routine):routine;
   const review=!censored&&rul<=interval?now:null;
-  const duty=m=>{const running=m<0?initial:at(m),host=o.on??id;
-   if(/^P-101[AB]$/.test(host))return running.q&&running.branch===host.at(-1)?basis.hours/12:0;
-   if(o.kind==='line')return running.line[id].q>0?basis.hours/12:0;
-   if(host.startsWith('CW-')||host.endsWith('-201'))return running.cw>0?basis.hours/12:0;
-   return running.q>0?basis.hours/12:0};
-  let hours=0;for(let m=installed;m<now;m++)hours+=duty(m);
-  // Calendar hours in service, not cumulative run time, are used by the calendar proxy.
+  const host=o.on??id,connections=lines.filter(l=>l.from===host||l.to===host);
+  const active=r=>o.kind==='line'?r.line[id].q>0:host==='HX-101'?r.thermal.removed>0:
+   host==='R-101'?r.q>0:connections.some(l=>r.line[l.id].q>0);
+  // Static pressure exposure and energized instrument hours are not measured by the loop.
+  let hours=null;if(!['EV-101','RV-101','AV-101','DV-101'].includes(host)){
+   let activeMonths=0;for(let m=installed;m<now;m++)if(active(m<0?initial:at(m)))activeMonths++;
+   hours=activeMonths*basis.hours/12;
+  }
+  // Calendar age, not accumulated duty hours, is used by the calendar proxy.
   const pastStart=Math.max(installed,now-24),futureEnd=Math.max(now,end);
   const points=[];for(let m=pastStart;m<=futureEnd;m++)points.push({month:m,h:condition(m)});
   const result={id,physical,installed,life,interval,hours,condition:condition(now),rul,end,reason,censored,
