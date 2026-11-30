@@ -57,6 +57,6 @@ test('pump failure is not free energy: no capacity, no outlook, no eligible opti
 test('fouling, wear and interventions propagate into system results; safety is never weighted',()=>{
   const normal=operating(s),worn=operating({...s,scenario:'worn'}),f={...s,scenario:'fouled'};
   assert.ok(worn.flow<normal.flow);assert.ok(operating(f).cooling<normal.cooling);
-  assert.ok(operating({},'base'));
+  assert.ok(operating(f,'clean').cooling>operating(f).cooling);
   assert.ok(options({...s,proof:'unknown'}).every(r=>!r.front));assert.throws(()=>operating({...s,scenario:'invalid'}));
 });
