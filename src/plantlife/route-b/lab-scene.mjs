@@ -1,22 +1,22 @@
 import {renderer} from './gpu.mjs';
 import {initial,frame,fit,zoom,pan,orbit,blend} from './orbit.mjs';
-import {labMesh} from './lab-geometry.mjs';
+import {industrialMesh} from './industrial-mesh.mjs';
 import {routeMesh} from './lab-routes.mjs';
-const presets={full:initial(),front:{az:0,el:.10},side:{az:Math.PI/2,el:.10},top:{az:0,el:1.535}};
+const presets={full:{...initial(),az:.46,el:.70},front:{az:0,el:.10},side:{az:Math.PI/2,el:.10},top:{az:0,el:1.535}};
 export function labScene(canvas,placed,onPick,onFailure,routes=[]){
  const gpu=renderer(canvas),motion=matchMedia('(prefers-reduced-motion: reduce)'),history=[],pointers=new Map();canvas.style.touchAction='none';
- let bounds,c=initial(),anim=null,request=0,active=true,selected=false,hover=0,moved=false,playing=false,lastAspect=1,solid,shown=[],keys=new Set(),key='',visibleRoutes=true,speed=1,phase=0,last=null;
+ let bounds,c={...presets.full},anim=null,request=0,active=true,selected=false,hover=0,moved=false,playing=false,lastAspect=1,solid,shown=[],keys=new Set(),key='',visibleRoutes=true,speed=1,phase=0,last=null;
  const aspect=()=>canvas.clientHeight?(lastAspect=Math.max(.1,canvas.clientWidth/canvas.clientHeight)):lastAspect;
  function invalidate(){if(active&&!request)request=requestAnimationFrame(draw)}
  function upload(){const pipes=routeMesh(visibleRoutes?shown:[],keys),vertices=new Float32Array(solid.length+pipes.vertices.length);vertices.set(solid);vertices.set(pipes.vertices,solid.length);gpu.geometry(vertices);bounds.delete(Symbol.for('route-bounds'));if(pipes.bounds)bounds.set(Symbol.for('route-bounds'),pipes.bounds);invalidate()}
  function draw(now){request=0;const w=canvas.clientWidth,h=canvas.clientHeight;if(!active||!w||!h||document.hidden){last=null;return}const d=Math.min(2,devicePixelRatio||1);if(canvas.width!==Math.ceil(w*d))canvas.width=Math.ceil(w*d);if(canvas.height!==Math.ceil(h*d))canvas.height=Math.ceil(h*d);
  if(anim){const t=motion.matches?1:Math.max(0,Math.min(1,(now-anim.start)/340));c=blend(anim.from,anim.to,t*t*(3-2*t));if(t===1)anim=null}
- const run=playing&&visibleRoutes&&!motion.matches&&shown.some(r=>r.kind!=='signal'&&(!keys.size||keys.has(r.id)));if(run&&last!==null)phase+=Math.min(.10,(now-last)/1000)*speed;last=run?now:null;gpu.draw(frame(c,aspect()),{selection:selected,hover,time:phase,flow:playing});if(anim||run)invalidate()}
+ const run=playing&&visibleRoutes&&!motion.matches&&shown.some(r=>!['signal','relief'].includes(r.kind)&&(!keys.size||keys.has(r.id)));if(run&&last!==null)phase+=Math.min(.10,(now-last)/1000)*speed;last=run?now:null;gpu.draw(frame(c,aspect()),{selection:selected,hover,time:phase,flow:playing});if(anim||run)invalidate()}
  function marks(id,ids){const near=new Set(ids),bytes=new Uint8Array(512);bytes[2]=90;selected=!!id||near.size>0;placed.forEach((a,i)=>bytes[(i+1)*4]=a.id===id?255:near.has(a.id)?128:0);gpu.state(bytes);invalidate()}
  function remember(){history.push({...c,target:[...c.target]});if(history.length>20)history.shift()}
  function transition(to){anim={from:{...c,target:[...c.target]},to,start:performance.now()};invalidate()}
  function focus(ids=[],preset){if(!bounds.size)return;remember();const view=presets[preset===true?'top':preset];transition(fit(bounds,ids,aspect(),{...c,...view}))}
- function rebuild(options){const m=labMesh(placed,options);bounds=m.bounds;hover=0;solid=m.vertices;shown=routes.filter(r=>r.points.length>1&&bounds.has(r.from)&&bounds.has(r.to));upload()}
+ function rebuild(options){const m=industrialMesh(placed,options);bounds=m.bounds;hover=0;solid=m.vertices;shown=routes.filter(r=>r.points.length>1&&bounds.has(r.from)&&bounds.has(r.to));upload()}
  function hit(e){const b=canvas.getBoundingClientRect();return gpu.draw(frame(c,aspect()),{flow:false},[2*(e.clientX-b.left)/b.width-1,1-2*(e.clientY-b.top)/b.height])}
  canvas.onpointerdown=e=>{if(e.button>2)return;anim=null;if(!pointers.size){remember();moved=false}else moved=true;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,total:0,pan:e.shiftKey||e.button!==0});canvas.setPointerCapture(e.pointerId);canvas.focus({preventScroll:true})};
  canvas.onpointermove=e=>{const p=pointers.get(e.pointerId);if(!p){if(!pointers.size){hover=hit(e);canvas.style.cursor=hover?'pointer':'grab';canvas.title=placed[hover-1]?.id??'';invalidate()}return}const dx=e.clientX-p.x,dy=e.clientY-p.y,other=[...pointers.values()].find(v=>v!==p);p.total+=Math.hypot(dx,dy);moved||=p.total>3;
