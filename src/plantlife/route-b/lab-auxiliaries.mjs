@@ -1,0 +1,9 @@
+// Source sheet 3 identifies five circulation pumps and the two catch channels.
+// Segment endpoints below refine functional edges; no physical nozzle coordinates are asserted.
+const names=[['PL0301','nt-supply',1.55,1.42],['PL0302','link-15',4.52,3.55],['PL0303','link-12',3.24,2.50],['PL0304','link-11',1.92,2.34],['PL0305','ht-supply',4.65,1.30]];
+export function thermalAuxiliaries(raw){const source='D:3 2025-R&I1-RL_H2-MK',visibility='public';const F=(value,status,unit=null,limitations='Planning schematic; not measured.')=>({value,status,source,unit,limitations,visibility});
+ function add(id,kind,label,en,p,d){const a={id,visibility,fields:{Bezeichnung:F(label,'derived'),nameEn:F(en,'derived'),Subsystem:F('Wärmeintegration','derived'),Tag:F(id,'documented')},engineering:Object.fromEntries(['position','rotation','dimensions'].map(k=>[k,F(null,'missing',k==='rotation'?'deg':'m','No surveyed geometry.')])),display:{position:F(p,'assumed','scene'),dimensions:F(d,'assumed','scene'),rotation:F([0,0,0],'assumed','deg'),primitive:F(kind,'assumed'),geometryStatus:F('conceptual','assumed'),color:F(kind==='pump'?[.26,.52,.56]:[.42,.51,.53],'assumed')}};raw.assets.push(a)}
+ function edge(id,from,to,med){raw.connections.push({id,visibility,relation:F([from,to,med],'derived',null,'Demonstration segmentation of reviewed sheet 3 functional topology; not a pipe or nozzle survey.'),demoSegment:true})}
+ for(const [id,parent,x,z] of names){const original=raw.connections.find(e=>e.id===parent);if(!original)continue;const [from,to,med]=original.relation.value;add(id,'pump','Umwälzpumpe','Circulation pump',[x,0,z],[.47,.36,.33]);original.summaryVia=id;edge(`${parent}:in`,from,id,med);edge(`${parent}:out`,id,to,med)}
+ for(const [id,tank,x,z] of [['BE0303','BE0301',1.19,2.88],['BE0304','BE0302',5.14,3.45]]){add(id,'channel','Auffangrinne','Catch channel',[x,.025,z],[.73,.14,.27]);edge(`${tank}:drain`,tank,id,'Wasserablauf')}
+ return raw}
