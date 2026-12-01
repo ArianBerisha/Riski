@@ -1,1 +1,10 @@
-.matrix-scroll{overflow:auto;max-height:70vh}.matrix-scroll table{border-collapse:collapse;width:100%;font-size:.92rem}.matrix-scroll :is(th,td){text-align:start;vertical-align:top;padding:.65rem;border-bottom:1px solid var(--b,#ccc)}.matrix-scroll pre{white-space:pre-wrap;overflow-wrap:anywhere;min-width:16rem}.matrix-scroll summary{cursor:pointer}.activity output,#trajectory output{display:block;font-variant-numeric:tabular-nums;padding:.7rem 0}.view svg text{font:13px system-ui;fill:currentColor}#trajectory .toolbar{display:flex;flex-wrap:wrap;gap:1rem}#trajectory label{display:grid}#trajectory input{width:100%}.view [hidden]{display:none!important}.heat[data-missing=true]{background:transparent;border:1px dashed var(--b,#aaa)}
+/* Classic keeps its own navigation and risk colors, but shares the platform's control grammar. */
+body>header{background:var(--paper);border-bottom:1px solid var(--rule)}
+body>header .logo{color:var(--ink);font-family:var(--sans);letter-spacing:.06em}
+body>header :is(a,button){min-height:var(--target)}
+body :is(button,input,select,summary,a):focus-visible{outline:2px solid var(--focus-ink);outline-offset:3px}
+.intro h1{letter-spacing:-.042em}.result,.ticks,.endpoints{font-variant-numeric:tabular-nums}
+.sectionhead{gap:var(--step-3)}.matrix-scroll{overflow:auto;max-height:70vh}.matrix-scroll table{border-collapse:collapse;width:100%;font-size:.92rem}
+.matrix-scroll :is(th,td){text-align:start;vertical-align:top;padding:var(--step-3);border-bottom:1px solid var(--rule)}.matrix-scroll th{color:var(--ink-secondary);font:600 var(--label-size)/1.4 var(--mono)}
+.matrix-scroll pre{white-space:pre-wrap;overflow-wrap:anywhere;min-width:16rem}.matrix-scroll summary{cursor:pointer}
+.activity output,#trajectory output{display:block;font-variant-numeric:tabular-nums;padding:var(--step-3) 0}.view svg text{font:13px var(--mono);fill:currentColor}#trajectory .toolbar{display:flex;flex-wrap:wrap;gap:var(--step-4)}#trajectory label{display:grid}#trajectory input{width:100%}.view [hidden]{display:none!important}.heat[data-missing=true]{background:transparent;border:1px dashed var(--rule)}
