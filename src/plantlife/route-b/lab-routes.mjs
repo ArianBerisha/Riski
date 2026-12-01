@@ -33,19 +33,19 @@ const add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,n)=
 const unit=a=>mul(a,1/(Math.hypot(...a)||1)),cross=([a,b,c],[x,y,z])=>[b*z-c*y,c*x-a*z,a*y-b*x];
 export function routeMesh(routes,highlight=new Set()){
   const out=[],bounds={min:[Infinity,Infinity,Infinity],max:[-Infinity,-Infinity,-Infinity]};
-  function vertex(p,n,c){out.push(...p,...n,...c,.36,0,-1);p.forEach((v,i)=>{bounds.min[i]=Math.min(bounds.min[i],v);bounds.max[i]=Math.max(bounds.max[i],v)})}
-  function sweep(a,b,rad,color,tray=false){
+  function vertex(p,n,c,arc){out.push(...p,...n,...c,.36,0,arc);p.forEach((v,i)=>{bounds.min[i]=Math.min(bounds.min[i],v);bounds.max[i]=Math.max(bounds.max[i],v)})}
+  function sweep(a,b,rad,color,tray=false,start=-1){
     const axis=unit(sub(b,a)),u=unit(cross(axis,Math.abs(axis[1])>.8?[1,0,0]:[0,1,0])),v=cross(axis,u);
     const sides=tray?4:10;for(let i=0;i<sides;i++){
       const ring=j=>{const t=2*Math.PI*j/sides+(tray?Math.PI/4:0);return add(mul(u,Math.cos(t)*(tray?2:1)),mul(v,Math.sin(t)*(tray?.55:1)))};
-      const l=ring(i),r=ring(i+1);for(const [p,n] of [[a,l],[b,l],[a,r],[a,r],[b,l],[b,r]])vertex(add(p,mul(n,rad)),unit(n),color)
+      const l=ring(i),r=ring(i+1);for(const [p,n] of [[a,l],[b,l],[a,r],[a,r],[b,l],[b,r]])vertex(add(p,mul(n,rad)),unit(n),color,start<0?-1:start+(p===b?Math.hypot(...sub(b,a)):0))
     }
   }
   for(const r of routes){const c=!highlight.size||highlight.has(r.id)?r.color:r.color.map(v=>v*.46+.21),rad=r.kind==='signal'?.014:.036;
-    const pts=r.points;for(let i=1;i<pts.length;i++){
+    const pts=r.points,lit=!highlight.size||highlight.has(r.id);let arc=0;for(let i=1;i<pts.length;i++){
       const a=pts[i-1],b=pts[i],delta=sub(b,a),len=Math.hypot(...delta);if(!len)continue;
       if(r.kind==='signal'){const n=Math.max(1,Math.ceil(len/.15));for(let j=0;j<n;j++)sweep(add(a,mul(delta,j/n)),add(a,mul(delta,(j+.62)/n)),rad,c)}
-      else{sweep(a,b,rad,c,r.kind==='tray');if(i<pts.length-1){const d=unit(delta);sweep(sub(b,mul(d,.055)),add(b,mul(d,.038)),rad*1.24,c,r.kind==='tray')}}
+      else{sweep(a,b,rad,c,r.kind==='tray',lit?arc:-1);if(i<pts.length-1){const d=unit(delta);sweep(sub(b,mul(d,.055)),add(b,mul(d,.038)),rad*1.24,c,r.kind==='tray')}}arc+=len;
     }
   }
   // Shared structural bents under actual trunk segments. Do not invent supports for absent runs.
