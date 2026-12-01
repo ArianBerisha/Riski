@@ -1,4 +1,4 @@
-/* Original RISKⁱ palette. Tokens only: importing this file must not lay out a page. */
+/* Token-only contract shared with Classic. Short names remain stable for older views. */
 :root {
   --bg: #F7F5F0;
   --e: #FBFAF7;
@@ -13,4 +13,40 @@
   --mono: "IBM Plex Mono", Consolas, monospace;
   --on-accent: white;
   --measure: 1180px;
+  --paper: var(--e);
+  --canvas: var(--bg);
+  --inset: var(--s);
+  --ink: var(--t);
+  --ink-secondary: var(--m);
+  --rule: var(--b);
+  --brand: var(--a);
+  --focus-ink: var(--ah);
+  --selection-wash: #F5E5DC;
+  --graph-history: #246B65;
+  --graph-projection: #854D32;
+  --graph-intervention: #506384;
+  --graph-threshold: #725C46;
+  --status-warning: #855A0D;
+  --status-danger: #8F2639;
+  --line-hydrogen: #386785;
+  --line-power: #955F22;
+  --line-thermal: #91543E;
+  --line-signal: #3F775B;
+  --line-utility: #426B73;
+  --studio-top: #DCE3E1;
+  --studio-floor: #F2F1EC;
+  --step-1: .25rem;
+  --step-2: .5rem;
+  --step-3: .75rem;
+  --step-4: 1rem;
+  --step-6: 1.5rem;
+  --step-8: 2rem;
+  --gutter: clamp(1rem, 3vw, 2.5rem);
+  --workbench-width: 100rem;
+  --inspector-width: clamp(18rem, 24vw, 25rem);
+  --target: 2.75rem;
+  --label-size: .75rem;
+  --motion-feedback: 120ms;
+  --motion-camera: 340ms;
+  --ease: cubic-bezier(.2,.7,.25,1);
 }
