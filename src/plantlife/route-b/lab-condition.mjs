@@ -12,8 +12,8 @@ const definitions={
 const mapping={ES0001:'capacity',RX0101:'stack',EN0401:'stack',PC0201:'wear',PG0201:'wear',EN0601:'wear',WT0301:'fouling',BE0301:'retention',BE0302:'retention',BE0201:'inspection',BE0202:'inspection',ES0002:'inspection',EN0501:'conversion',EN0301:'conversion',EX0001:'conversion',RX0102:'filter',DX0101:'filter',DX0102:'filter'};
 export const defaults=Object.freeze({load:1,hours:300,cycles:1,action:'none'});
 export function simulate(id,options={}){
-  if(!Object.hasOwn(mapping,id))return null;
-  const [family,de,en,rate,power,cycleWeight]=definitions[mapping[id]];
+  const key=/^PL030[1-5]$/.test(id)?'wear':Object.hasOwn(mapping,id)?mapping[id]:null;if(!key)return null;
+  const [family,de,en,rate,power,cycleWeight]=definitions[key];
   const o={...defaults,...options};
   for(const [key,min,max] of [['load',.5,1.6],['hours',100,550],['cycles',.5,3]])if(!Number.isFinite(o[key])||o[key]<min||o[key]>max)throw RangeError(key);
   if(!['none','service','replace'].includes(o.action))throw RangeError('action');

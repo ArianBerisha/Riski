@@ -3,7 +3,7 @@ const classes = {
   Wasserstoff:['pipe',[.12,.43,.85]],Speisewasser:['pipe',[.17,.69,.78]],
   Sauerstoff:['pipe',[.38,.67,.95]],Stickstoff:['pipe',[.62,.50,.78]],
   Luft:['pipe',[.64,.72,.74]],Abgas:['pipe',[.50,.49,.45]],
-  Strom:['tray',[.96,.55,.16]],Füllstandsignal:['signal',[.23,.69,.38]]
+  Strom:['tray',[.96,.55,.16]],Füllstandsignal:['signal',[.23,.69,.38]],Wasserablauf:['drain',[.32,.56,.58]]
 };
 function style(m){return Object.hasOwn(classes,m)?classes[m]:
   /^(NT-|HT-|Primärseitige Wärme|Wärmeübertragung)/.test(m)?
@@ -20,9 +20,10 @@ export function spatialRoutes(objects,connections){
   for(const edge of connections){
     const f=edge.relation,[from,to,medium]=f.value,st=style(medium);
     const r={id:edge.id,from,to,medium,direction:[from,to],evidence:f,spatialStatus:'unrouted',ports:[null,null],points:[],kind:st?.[0]??'relationship',color:st?.[1]??null};rows.push(r);
-    if(!st||f.status!=='documented'||!objects.get(from)?.display.position||!objects.get(to)?.display.position)continue;
+    if(edge.summaryVia||!st||!(f.status==='documented'||edge.demoSegment===true&&f.status==='derived')||!objects.get(from)?.display.position||!objects.get(to)?.display.position)continue;
     const p=port(objects.get(from),edge.id,'from'),q=port(objects.get(to),edge.id,'to');
     r.ports=[p,q];const a=p.point,b=q.point;
+    if(st[0]==='drain'){const g=objects.get(from).display;a[1]=g.position.value[1]+g.dimensions.value[1]*.18;a[2]=g.position.value[2]+g.dimensions.value[2]*.5;r.spatialStatus='assumed';r.points=[a,[a[0],a[1],b[2]],[b[0],a[1],b[2]],b];continue}
     // Keep an outdoor-to-outdoor edge on its own rack, not across the room.
     const outside=a[2]<-3&&b[2]<-3,key=outside?'yard':'lab',i=lanes.get(key)??0;lanes.set(key,i+1);
     const side=outside?-3.50-i*.095:.55+(i%13)*.11,height=Math.max(a[1],b[1],outside?1.50:1.75)+.16*Math.floor(i/13)+.03*(i%3);
@@ -49,7 +50,7 @@ export function routeMesh(routes,highlight=new Set()){
     }
   }
   // Shared structural bents under actual trunk segments. Do not invent supports for absent runs.
-  const spans=new Map();for(const r of routes){const p=r.points;for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i];if(Math.abs(a[0]-b[0])<.3||a[1]!==b[1]||a[2]!==b[2])continue;
+  const spans=new Map();for(const r of routes){if(r.kind==='drain')continue;const p=r.points;for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i];if(Math.abs(a[0]-b[0])<.3||a[1]!==b[1]||a[2]!==b[2])continue;
     const count=Math.max(1,Math.ceil(Math.abs(a[0]-b[0])/2.0));for(let k=0;k<count;k++){const x=Math.round((a[0]+(b[0]-a[0])*(k+.5)/count)*2)/2,key=x+':'+(a[2]<-3);const s=spans.get(key)??{x,y:a[1],lo:a[2],hi:a[2]};s.y=Math.min(s.y,a[1]);s.lo=Math.min(s.lo,a[2]);s.hi=Math.max(s.hi,a[2]);spans.set(key,s)}
   }}
   for(const {x,y,lo,hi} of spans.values()){const steel=[.42,.46,.47];sweep([x,y-.075,lo-.09],[x,y-.075,hi+.09],.037,steel,true);sweep([x,.05,lo-.09],[x,y-.075,lo-.09],.03,steel,true)}
