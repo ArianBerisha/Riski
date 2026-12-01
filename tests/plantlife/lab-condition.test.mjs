@@ -1,0 +1,9 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {simulate} from '../../src/plantlife/route-b/lab-condition.mjs';
+const ids='ES0001 RX0101 EN0401 PC0201 PG0201 EN0601 WT0301 BE0301 BE0302 BE0201 BE0202 ES0002 EN0501 EN0301 EX0001 RX0102 DX0101 DX0102'.split(' ');
+test('all supported assets have finite reproducible simulated trajectories',()=>{for(const id of ids){const s=simulate(id);assert.equal(s.id,id);assert.equal(s.status,'simulated');assert.equal(s.series.length,91);assert.deepEqual(s,simulate(id));assert.equal(s.series[0].condition,100);assert.ok(s.series.every(p=>Number.isFinite(p.condition)&&p.condition>=0&&p.condition<=100))}});
+test('scenarios alter the future, not the history',()=>{for(const id of ids){const normal=simulate(id),high=simulate(id,{load:1.4,hours:480,cycles:2.5});assert.deepEqual(normal.series.slice(0,19),high.series.slice(0,19));assert.ok(high.series[22].condition<normal.series[22].condition);assert.ok((high.rul??Infinity)<=(normal.rul??Infinity))}});
+test('replacement and service restore distinct fractions at the indicated month',()=>{for(const id of ids){const a=simulate(id,{action:'replace'}),b=simulate(id,{action:'service'});assert.equal(a.events[0].month,6);assert.equal(a.events[0].after,100);assert.ok(b.events[0].after>b.events[0].before);assert.ok(b.events[0].after<100)}});
+test('RUL is a first threshold horizon, never extrapolated past available samples',()=>{for(const id of ids){const s=simulate(id);assert.equal(s.rul,s.series.find(p=>p.month>=0&&p.condition<=s.threshold)?.month??null)}assert.equal(simulate('BE0301').rul,null)});
+test('no invented boundary health, invalid controls rejected',()=>{assert.equal(simulate('room'),null);assert.equal(simulate('constructor'),null);for(const o of [{load:Infinity},{hours:-1},{cycles:NaN},{action:'unknown'}])assert.throws(()=>simulate('PC0201',o),RangeError)});

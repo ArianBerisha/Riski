@@ -1,33 +1,34 @@
-"""Public default acceptance, from repository root with Playwright/Chromium installed."""
+"""Repository root; Python Playwright + Chromium. Uses real WebGL, framebuffer pixels and touch."""
 from functools import partial
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
 from threading import Thread
-from playwright.sync_api import sync_playwright, expect
+from playwright.sync_api import sync_playwright,expect
 
 
 def verify(browser,url,mobile):
     ctx=browser.new_context(viewport={'width':390 if mobile else 1440,'height':940},is_mobile=mobile,has_touch=mobile,reduced_motion='reduce',service_workers='block');page=ctx.new_page();errors=[]
     page.on('pageerror',lambda e: errors.append(str(e)));page.on('requestfailed',lambda r: errors.append(r.url));page.on('console',lambda m:errors.append(m.text) if m.type=='error' else None);page.on('response',lambda r:errors.append(f'{r.status} {r.url}') if r.status>=400 else None)
     page.route('**/favicon.ico',lambda r:r.fulfill(status=204));page.goto(url)
-    reg=page.get_by_label('Object register');expect(reg.locator('option')).to_have_count(35);expect(page.locator('input[type=file]')).to_have_count(0)
+    reg=page.get_by_label('Object register');expect(reg.locator('option')).to_have_count(36);expect(page.locator('input[type=file]')).to_have_count(0)
     canvas=page.locator('.rb-stage canvas[tabindex]');expect(canvas).to_be_visible();assert canvas.evaluate("c=>!!c.getContext('webgl')&&!c.getContext('webgl').isContextLost()")
     btn=lambda n:page.get_by_role('button',name=n,exact=True)
-    btn('Walls: solid').click();btn('Walls: frame').click();expect(btn('Walls: off')).to_be_visible();reg.select_option('EN0401');expect(page.locator('#rb-detail figure')).to_contain_text('400 W')
-    btn('P&ID / PFD').click();sheets=page.get_by_label('Drawing',exact=True)
+    btn('Walls: solid').click();btn('Walls: frame').click();expect(btn('Walls: off')).to_be_visible();reg.select_option('EN0401');expect(page.locator('#rb-detail figure')).to_contain_text('400 W');graph=page.locator('[data-condition="EN0401"]');out=graph.locator('output');before=out.inner_text();graph.get_by_label('Load factor').select_option('1.4');expect(out).not_to_have_text(before)
+    btn('Source sheets').click();sheets=page.get_by_label('Drawing',exact=True)
     for n,count in enumerate((4,14,8,2,5,6),1):
         sheets.select_option(str(n));expect(page.locator('[data-id]')).to_have_count(count)
-    sheets.select_option('1');tag=page.locator('[data-id="EN0601"]');tag.focus();page.keyboard.press('Enter');expect(reg).to_have_value('EN0601');btn('3D').click();expect(reg).to_have_value('EN0601')
-    raw=page.evaluate("async()=>await (await fetch('data/plantlife/lab-public.json')).json()")
-    for row in raw['geometry']:
-        asset=row[0]
+    btn('P&ID / PFD').click();expect(page.get_by_text('PlantLife Demonstration P&ID – reconstructed and supplemented',exact=True)).to_be_visible();expect(page.locator('[data-link]')).to_have_count(41)
+    tag=page.locator('[data-pid-asset="EN0601"]').first;tag.focus();page.keyboard.press('Enter');expect(reg).to_have_value('EN0601');page.locator('[data-link="link-6"]').click();expect(page.locator('#rb-detail')).to_contain_text('link-6');btn('3D').click();btn('Overhead routes').click()
+    ids=reg.locator('option').evaluate_all('os=>os.map(o=>o.value).filter(Boolean)')
+    for asset in ids:
         if asset in ('room','zone-control','zone-store'):continue
-        reg.select_option(asset);page.wait_for_timeout(100);reg.select_option('SS07');canvas.scroll_into_view_if_needed();rect=canvas.bounding_box();picked=False
-        for y in (.50,.55,.44,.60,.40):
+        reg.select_option(asset);page.wait_for_timeout(100);reg.select_option('');canvas.scroll_into_view_if_needed();rect=canvas.bounding_box();picked=False
+        for y in (.50,.55,.44,.60,.40,.65,.35):
             for x in (.50,.40,.60,.32,.68):
                 point=(rect['x']+rect['width']*x,rect['y']+rect['height']*y)
                 if mobile:page.touchscreen.tap(*point)
                 else:page.mouse.move(*point);page.mouse.click(*point)
                 if reg.input_value()==asset:picked=True;break
+                if reg.input_value():reg.select_option(asset);page.wait_for_timeout(70);reg.select_option('');canvas.scroll_into_view_if_needed();rect=canvas.bounding_box()
             if picked:break
         assert picked,'GPU pick failed: '+asset
     btn('Top view').click();page.wait_for_timeout(100);before=canvas.screenshot();rect=canvas.bounding_box();x=rect['x']+rect['width']/2;y=rect['y']+rect['height']/2
@@ -39,10 +40,9 @@ def verify(browser,url,mobile):
     else:
         page.mouse.move(x,y);page.mouse.down();page.mouse.move(x+55,y+20,steps=6);page.mouse.up();page.mouse.wheel(0,-100)
     page.wait_for_timeout(120);assert canvas.screenshot()!=before,'Camera gesture did not change rendered pixels'
-    page.get_by_label('Process / utility path').select_option('Strom');btn('Fit').click();page.wait_for_timeout(120)
-    overlay=page.locator('.lab-flow-overlay');pixels="c=>{const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let h=0;for(let i=3;i<d.length;i+=4)h=(31*h+d[i])|0;return h}"
-    frozen=overlay.evaluate(pixels);assert frozen!=0;page.wait_for_timeout(140);assert frozen==overlay.evaluate(pixels)
-    page.emulate_media(reduced_motion='no-preference');btn('Flow animation').click();page.wait_for_function("(old)=>("+pixels+")(document.querySelector('.lab-flow-overlay'))!==old",arg=frozen)
+    tour=page.get_by_label('Guided tour');tour.select_option('5');expect(reg).to_have_value('ES0002');tour.select_option('8');expect(reg).to_have_value('vent');tour.select_option('');btn('Overhead routes').click();page.get_by_label('Process / utility path').select_option('Wasserstoff');btn('Fit').click();page.wait_for_timeout(150);page.mouse.move(0,0)
+    frozen=canvas.screenshot();page.wait_for_timeout(120);assert canvas.screenshot()==frozen
+    page.emulate_media(reduced_motion='no-preference');btn('Flow animation').click();page.get_by_label('Animation speed').select_option('2');moving=canvas.screenshot();page.wait_for_timeout(250);assert canvas.screenshot()!=moving,'Shader animation did not change scene pixels'
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1');assert not errors,errors;ctx.close()
 
 
