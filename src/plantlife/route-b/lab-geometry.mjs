@@ -30,7 +30,11 @@ function equipment(id,kind,{box,lathe},c){
   const drum=(x,y,z,r,h,d,col=c,axis='y')=>lathe(x,y,z,r,h,d,head,col,axis);
   const disc=(x,y,z,r,h,d,col=steel,axis='y')=>lathe(x,y,z,r,h,d,cylinder,col,axis);
   const ribs=(n,x,y,z,w,h,d)=>{for(let i=0;i<n;i++)box(x+(i+.5)*w/n,y,z,.48*w/n,h,d,i%2?steel:dark)};
-  if(kind==='tank'||id==='BE0201'){disc(0,0,0,.35,.09,.35,dark);drum(0,.065,0,.47,.86,.47);for(const y of [.24,.7])disc(0,y,0,.475,.025,.475,steel);disc(0,.918,0,.08,.082,.08);return}
+  if(kind==='panel'){for(const x of [-.38,.38])box(x,0,0,.05,.67,.07,steel);box(0,.67,0,.98,.15,.98,c);for(let i=-2;i<=2;i++)box(i*.18,.82,0,.012,.02,.96,trim);for(const z of [-.29,0,.29])box(0,.82,z,.96,.02,.012,trim);return}
+  if(kind==='grille'){base();box(0,.08,0,.94,.88,.84,c);for(let i=0;i<7;i++)box(0,.18+i*.105,.43,.78,.045,.045,dark);return}
+  if(kind==='meter'){disc(0,0,0,.15,.50,.16);disc(0,.66,-.32,.42,.64,.31,c,'z');disc(0,.66,.32,.36,.025,.26,trim,'z');box(.08,.64,.35,.16,.03,.025,dark);return}
+  if(kind==='terminal'){base();disc(0,.08,0,.23,.70,.23,c);disc(0,.77,0,.42,.12,.42,steel);disc(0,.89,0,.27,.11,.27,dark);return}
+  if(kind==='tank'||id==='BE0201'){disc(0,0,0,.35,.09,.35,dark);drum(0,.065,0,.47,.86,.47);for(const y of [.24,.7])disc(0,y,0,.475,.025,.475,id==='BE0302'?[.67,.31,.23]:id==='BE0301'?[.20,.49,.59]:steel);disc(0,.918,0,.08,.082,.08);return}
   switch(id){
   case 'ES0001':base();for(let i=0;i<6;i++){const x=(i-2.5)*.16;box(x,.08,0,.15,.9,.9,c);for(const y of [.27,.48,.69,.9])box(x,y,.452,.13,.014,.008,dark)}break;
   case 'BE0202':base();for(const offset of [-.25,.25]){for(let i=0;i<5;i++)for(let j=0;j<4;j++){const x=offset+(i-2)*.088,z=(j-1.5)*.215;drum(x,.09,z,.041,.82,.097,steel);disc(x,.90,z,.019,.08,.04,dark)}for(const z of [-.45,.45])for(const y of [.27,.72])box(offset,y,z,.48,.035,.025,dark)}break;
