@@ -1,4 +1,4 @@
-import {add,sub,mul,norm,cross,dot,mix} from './spatial.mjs';
+import {add,sub,mul,norm,cross,dot,mix} from './render-math.mjs';
 export const initial=()=>({target:[0,1.05,0],az:.42,el:.55,dist:26});
 export function frame(c,aspect){
  const forward=norm([-Math.sin(c.az)*Math.cos(c.el),-Math.sin(c.el),-Math.cos(c.az)*Math.cos(c.el)]),right=norm(cross(forward,[0,1,0])),up=cross(right,forward);
