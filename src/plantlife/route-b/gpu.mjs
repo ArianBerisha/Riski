@@ -1,4 +1,4 @@
-import {stride} from './spatial.mjs';
+import {stride} from './render-math.mjs';
 import {vertexShader,fragmentShader} from './shading.mjs';
 export function renderer(canvas){
  const g=canvas.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:false,preserveDrawingBuffer:false});if(!g)throw Error('WebGL unavailable');
