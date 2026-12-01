@@ -32,6 +32,8 @@ export function spatialRoutes(objects,connections){
     const side=(outside?-5.50:-.74)+bank*.55+(i%5)*.10,height=Math.max(a[1]+.25,b[1]+.25,2.1)+bank*.18+Math.floor(i/5)*.15;
     r.rack={yard:outside,bank,side,height};r.rounded=true;
     r.spatialStatus='assumed';r.points=[a,[a[0],height,a[2]],[a[0],height,side],[b[0],height,side],[b[0],height,b[2]],b].filter((v,j,arr)=>!j||v.some((x,k)=>Math.abs(x-arr[j-1][k])>1e-7));
+    const instrument=objects.get(edge.instrument)?.display;
+    if(instrument?.position){const [x,y,z]=instrument.position.value,[,h]=instrument.dimensions.value,tee=[a[0],(a[1]+height)/2,a[2]];r.tap={instrument:edge.instrument,parent:edge.id,status:'assumed',points:[tee,[x,tee[1],tee[2]],[x,tee[1],z],[x,y+h*.66,z]]}}
   }return rows
 }
 const add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,n)=>a.map(v=>v*n);
@@ -47,6 +49,7 @@ export function routeMesh(routes,highlight=new Set()){
     }
   }
   for(const r of routes){if(!r.points.length)continue;const c=!highlight.size||highlight.has(r.id)?r.color:r.color.map(v=>v*.46+.21),rad=r.kind==='signal'?.014:.036;
+    if(r.tap){const p=r.tap.points;for(let i=1;i<p.length;i++)if(Math.hypot(...sub(p[i],p[i-1]))>1e-6)sweep(p[i-1],p[i],.016,[.53,.57,.57])}
     const pts=r.rounded?elbows(r.points):r.points,lit=r.kind!=='relief'&&(!highlight.size||highlight.has(r.id));let arc=0;for(let i=1;i<pts.length;i++){
       const a=pts[i-1],b=pts[i],delta=sub(b,a),len=Math.hypot(...delta);if(!len)continue;
       if(r.kind==='signal'){const n=Math.max(1,Math.ceil(len/.15));for(let j=0;j<n;j++)sweep(add(a,mul(delta,j/n)),add(a,mul(delta,(j+.62)/n)),rad,c)}
