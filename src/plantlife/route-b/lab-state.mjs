@@ -1,10 +1,22 @@
 import {readProject} from './evidence.mjs';
+// Preserve the raw audit trail; never present unreviewed engineering points as verified.
+export function reviewedSheet(sheet){
+  const anchors=[],unmapped=[...sheet.unmapped];
+  for(const a of sheet.anchors){
+    const r=a.review;
+    if(r?.status==='verified_label'&&r.basis==='visual_original'&&r.source?.trim()&&r.role?.trim())anchors.push(a);
+    else if(!r&&a.point.status==='synthetic')anchors.push(a);
+    else unmapped.push(`${a.id} · ${r?.status==='failed'?'failed':'unresolved'}`);
+  }
+  return {...sheet,anchors,unmapped};
+}
 const ok=(v,m)=>{if(!v)throw Error(m)};
 const visible=v=>['public','restricted','uncertain'].includes(v);
 const status=new Set(['documented','derived','assumed','simulated','synthetic','missing','not_applicable']);
 export const isLoopback=h=>['localhost','127.0.0.1','[::1]'].includes(h);
 export function projectState(raw){
   const m=readProject(raw);
+  m.sheets=m.sheets.map(reviewedSheet);
   const fld=f=>{
     ok(f&&status.has(f.status)&&visible(f.visibility)&&Object.hasOwn(raw.documents,f.source?.split(':')[0])&&f.limitations&&Object.hasOwn(f,'unit')&&Object.hasOwn(f,'value'),'invalid evidence');
     ok((f.value===null)===['missing','not_applicable'].includes(f.status),'invalid missing value');
