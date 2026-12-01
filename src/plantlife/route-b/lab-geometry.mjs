@@ -1,28 +1,59 @@
-import {envelopeMesh} from './evidence.mjs';
-// Return the same interleaved vertices and GPU pick IDs as Route B. No physical units.
-export function labMesh(placed,{walls=true,allowed=null}={}){
-  const vertices=[],bounds=new Map();
-  for(const [i,a] of placed.entries()){
-    if(allowed&&!allowed.has(a.id))continue;
-    const g=a.display,kind=g.primitive?.value,color=g.color?.value??[.53,.61,.60];
-    let b={min:[Infinity,Infinity,Infinity],max:[-Infinity,-Infinity,-Infinity]};
-    const emit=(p,n)=>{vertices.push(...p,...n,...color,.27,i+1,-1);p.forEach((v,j)=>{b.min[j]=Math.min(b.min[j],v);b.max[j]=Math.max(b.max[j],v)})};
-    function box(pos,size,rotation=g.rotation){
-      const {vertices:v}=envelopeMesh([{id:a.id,display:{position:{value:pos},dimensions:{value:size},rotation}}]);
-      for(let j=0;j<v.length;j+=12)emit([...v.slice(j,j+3)],[...v.slice(j+3,j+6)]);
-    }
-    const [x,y,z]=g.position.value,[w,h,d]=g.dimensions.value;
-    if(kind==='room'){for(const v of (walls?g.parts.value:g.parts.value.slice(0,1)))box(v.slice(0,3),v.slice(3))}
-    else if(kind==='partition'){box([x,y,z],[w,.08,d]);if(walls){box([x+w/2,y,z],[.065,1.15,d]);box([x,y,z-d/2],[w,1.15,.065])}}
-    else if(kind==='tank'){
-      const pt=(j,k)=>[x+w/2*Math.cos(j*Math.PI/12),y+k*h,z+d/2*Math.sin(j*Math.PI/12)];
-      const n=j=>[Math.cos(j*Math.PI/12),0,Math.sin(j*Math.PI/12)];
-      for(let j=0;j<24;j++){
-        for(const [s,k] of [[j,0],[j,1],[j+1,0],[j+1,0],[j,1],[j+1,1]])emit(pt(s,k),n(s));
-        for(const p of [[x,y+h,z],pt(j,1),pt(j+1,1)])emit(p,[0,1,0]);
-      }
-    }else box([x,y,z],[w,h,d]);
-    bounds.set(a.id,b);
+// Local coordinates: footprint [-.5,.5], elevation [0,1]. All detail is illustrative.
+// No part is an engineering dimension, a separate register entry or a physical pipe route.
+const steel=[.58,.65,.67], dark=[.18,.23,.25], trim=[.78,.80,.77];
+function rotate([x,y,z],[cx,sx,cy,sy,cz,sz]){
+  [y,z]=[y*cx-z*sx,y*sx+z*cx];[x,z]=[x*cy+z*sy,-x*sy+z*cy];return [x*cz-y*sz,x*sz+y*cz,z];
+}
+function builder(out,id,origin,size,angles,bounds){
+  const trig=angles.flatMap(a=>[Math.cos(a*Math.PI/180),Math.sin(a*Math.PI/180)]);
+  function vertex(p,n,col){const q=rotate(p.map((v,k)=>(v-(k===1?.5:0))*size[k]),trig).map((v,k)=>v+origin[k]+(k===1?size[1]/2:0));
+    n=rotate(n.map((v,k)=>v/size[k]),trig);const len=Math.hypot(...n)||1;
+    out.push(...q,...n.map(v=>v/len),...col,col===steel?.72:.26,id,-1);
+    q.forEach((v,k)=>{bounds.min[k]=Math.min(bounds.min[k],v);bounds.max[k]=Math.max(bounds.max[k],v)});
   }
-  return {vertices:new Float32Array(vertices),bounds};
+  function box(x,y,z,w,h,d,col){const c=[x,y+h/2,z],s=[w,h,d];for(let a=0;a<3;a++)for(const sign of [-1,1]){
+    const n=[0,0,0];n[a]=sign;for(const [i,j] of [[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]]){const v=[...n];v[(a+1)%3]=i;v[(a+2)%3]=j;vertex(v.map((k,b)=>c[b]+k*s[b]/2),n,col)}
+  }}
+  // Surface of revolution with flat annular end caps and normals from the profile slope.
+  function lathe(x,y,z,rx,h,rz,profile,col,axis='y'){
+    const orient=([a,b,c])=>axis==='x'?[b,a,c]:axis==='z'?[a,c,b]:[a,b,c];
+    for(let i=1;i<profile.length;i++){const [l,r]=profile[i-1],[u,s]=profile[i];for(let j=0;j<20;j++)for(const [end,ang] of [[0,j],[1,j],[0,j+1],[0,j+1],[1,j],[1,j+1]]){
+      const a=ang*Math.PI/10,cs=Math.cos(a),sn=Math.sin(a),rad=end?s:r;
+      const p=orient([rx*rad*cs,(end?u:l)*h,rz*rad*sn]);vertex([x+p[0],y+p[1],z+p[2]],orient([(u-l)*cs/rx,(r-s)/h,(u-l)*sn/rz]),col);
+    }}
+  }
+  return {box,lathe};
+}
+const cylinder=[[0,0],[0,1],[1,1],[1,0]],head=[[0,0],[.025,.58],[.09,.92],[.16,1],[.84,1],[.91,.92],[.975,.58],[1,0]];
+function equipment(id,kind,{box,lathe},c){
+  const base=()=>box(0,0,0,.98,.08,.96,dark);
+  const drum=(x,y,z,r,h,d,col=c,axis='y')=>lathe(x,y,z,r,h,d,head,col,axis);
+  const disc=(x,y,z,r,h,d,col=steel,axis='y')=>lathe(x,y,z,r,h,d,cylinder,col,axis);
+  const ribs=(n,x,y,z,w,h,d)=>{for(let i=0;i<n;i++)box(x+(i+.5)*w/n,y,z,.48*w/n,h,d,i%2?steel:dark)};
+  if(kind==='tank'||id==='BE0201'){disc(0,0,0,.35,.09,.35,dark);drum(0,.065,0,.47,.86,.47);for(const y of [.24,.7])disc(0,y,0,.475,.025,.475,steel);disc(0,.918,0,.08,.082,.08);return}
+  switch(id){
+  case 'ES0001':base();for(let i=0;i<6;i++){const x=(i-2.5)*.16;box(x,.08,0,.15,.9,.9,c);for(const y of [.27,.48,.69,.9])box(x,y,.452,.13,.014,.008,dark)}break;
+  case 'BE0202':base();for(let i=0;i<5;i++){const x=(i-2)*.194;drum(x,.09,0,.09,.82,.39,steel);disc(x,.9,0,.034,.09,.1,dark)}box(0,.27,.39,.98,.045,.04,c);box(0,.63,.39,.98,.045,.04,c);break;
+  case 'PC0201':base();drum(-.46,.40,0,.27,.55,.37,steel,'x');box(.23,.08,0,.43,.48,.8,c);for(const x of [.13,.34]){disc(x,.51,0,.095,.34,.24);for(const y of [.66,.77,.86])disc(x,y,0,.11,.035,.28,dark)}break;
+  case 'RX0101':base();for(const x of [-.235,.235])for(const y of [.13,.55]){box(x,y,0,.43,.36,.83,c);ribs(7,x-.19,y+.03,.425,.38,.28,.035)}box(0,.94,0,.97,.06,.94,steel);break;
+  case 'EN0401':base();box(-.34,.08,0,.27,.88,.92,c);ribs(10,-.18,.23,0,.65,.61,.8);for(const x of [-.19,.47])box(x,.18,0,.055,.73,.92,c);break;
+  case 'EN0501':base();drum(-.25,.47,0,.37,.73,.45,c,'x');disc(-.47,.47,0,.24,.25,.3,steel,'x');disc(.32,.68,0,.085,.32,.11,dark);break;
+  case 'EN0601':base();box(-.17,.08,0,.6,.75,.9,c);drum(.13,.41,0,.27,.35,.36,steel,'x');ribs(7,-.43,.83,0,.53,.10,.7);disc(-.26,.91,-.20,.045,.09,.07,dark);break;
+  case 'EN0301':base();box(0,.08,-.06,.94,.9,.83,c);disc(0,.62,.35,.37,.10,.29,dark,'z');disc(0,.62,.45,.12,.04,.10,steel,'z');for(const y of [.19,.24,.29])box(0,y,.37,.75,.016,.03,dark);break;
+  default:box(0,0,0,1,1,1,c);
+  }
+}
+export function labMesh(placed,{walls=true,allowed=null}={}){
+  const vertices=[],bounds=new Map();for(const [i,a] of placed.entries()){
+    if(allowed&&!allowed.has(a.id))continue;const g=a.display,kind=g.primitive?.value,color=g.color?.value??steel;
+    const b={min:[Infinity,Infinity,Infinity],max:[-Infinity,-Infinity,-Infinity]};bounds.set(a.id,b);
+    const make=(pos,size)=>builder(vertices,i+1,pos,size,g.rotation.value,b);
+    function slab(part,wall=false){const size=part.slice(3),p=make(part.slice(0,3),size);if(wall&&walls==='frame'){
+      const long=size[0]>size[2]?0:2;p.box(0,.94,0,1,.06,1,trim);for(const k of [-.49,.49])p.box(long===0?k:0,0,long===2?k:0,long===0?.02:1,.94,long===2?.02:1,steel);
+    }else p.box(0,0,0,1,1,1,wall?trim:color)}
+    const [x,y,z]=g.position.value,[w,h,d]=g.dimensions.value;
+    if(kind==='room'){g.parts.value.forEach((p,k)=>{if(!k||walls)slab(p,k>0)})}
+    else if(kind==='partition'){slab([x,y,z,w,.08,d]);if(walls){slab([x+w/2,y,z,.065,1.15,d],true);slab([x,y,z-d/2,w,1.15,.065],true)}}
+    else equipment(a.id,kind,make(g.position.value,g.dimensions.value),color);
+  }return {vertices:new Float32Array(vertices),bounds};
 }
