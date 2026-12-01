@@ -33,7 +33,12 @@ function equipment(id,kind,{box,lathe},c){
   if(kind==='tank'||id==='BE0201'){disc(0,0,0,.35,.09,.35,dark);drum(0,.065,0,.47,.86,.47);for(const y of [.24,.7])disc(0,y,0,.475,.025,.475,steel);disc(0,.918,0,.08,.082,.08);return}
   switch(id){
   case 'ES0001':base();for(let i=0;i<6;i++){const x=(i-2.5)*.16;box(x,.08,0,.15,.9,.9,c);for(const y of [.27,.48,.69,.9])box(x,y,.452,.13,.014,.008,dark)}break;
-  case 'BE0202':base();for(let i=0;i<5;i++){const x=(i-2)*.194;drum(x,.09,0,.09,.82,.39,steel);disc(x,.9,0,.034,.09,.1,dark)}box(0,.27,.39,.98,.045,.04,c);box(0,.63,.39,.98,.045,.04,c);break;
+  case 'BE0202':base();for(const offset of [-.25,.25]){for(let i=0;i<5;i++)for(let j=0;j<4;j++){const x=offset+(i-2)*.088,z=(j-1.5)*.215;drum(x,.09,z,.041,.82,.097,steel);disc(x,.90,z,.019,.08,.04,dark)}for(const z of [-.45,.45])for(const y of [.27,.72])box(offset,y,z,.48,.035,.025,dark)}break;
+  case 'ES0002':base();for(const z of [-.27,0,.27]){drum(-.44,.48,z,.19,.88,.12,c,'x');for(const x of [-.31,.31])box(x,.08,z,.07,.35,.21,steel)}break;
+  case 'DX0101':case 'DX0102':base();drum(0,.14,0,.36,.78,.36,c);disc(0,.90,0,.20,.10,.20,steel);break;
+  case 'RX0102':base();box(0,.08,-.32,.90,.86,.20,dark);for(const x of [-.25,.25]){drum(x,.15,0,.18,.65,.25,trim);disc(x,.79,0,.19,.11,.26,c)}break;
+  case 'WT0301':base();ribs(11,-.38,.13,0,.76,.76,.78);for(const x of [-.4,.4])box(x,.1,0,.07,.84,.88,steel);break;
+  case 'EX0001':base();box(0,.08,0,.95,.89,.87,c);box(0,.65,.445,.56,.14,.02,dark);for(const y of [.20,.26,.32])box(0,y,.443,.68,.02,.025,steel);break;
   case 'PC0201':base();drum(-.46,.40,0,.27,.55,.37,steel,'x');box(.23,.08,0,.43,.48,.8,c);for(const x of [.13,.34]){disc(x,.51,0,.095,.34,.24);for(const y of [.66,.77,.86])disc(x,y,0,.11,.035,.28,dark)}break;
   case 'RX0101':base();for(const x of [-.235,.235])for(const y of [.13,.55]){box(x,y,0,.43,.36,.83,c);ribs(7,x-.19,y+.03,.425,.38,.28,.035)}box(0,.94,0,.97,.06,.94,steel);break;
   case 'EN0401':base();box(-.34,.08,0,.27,.88,.92,c);ribs(10,-.18,.23,0,.65,.61,.8);for(const x of [-.19,.47])box(x,.18,0,.055,.73,.92,c);break;

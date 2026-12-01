@@ -1,0 +1,17 @@
+# Laboratory routing and source review
+
+Continuation of the merged PR #23 inspection experience. The display revision retains the same 35 engineering identities and 41 connections. It extends the previous 13 placements with 7 explicitly conceptual placements (gas buffer, hydride, treatment, two dryers, building exchanger and inverter). No surveyed positions are added. Use Overhead routes to show/hide all route solids; select a medium to emphasize its routes and animate explanatory arrows along the same polylines. Pressure, flow rate, pipe diameter, engineering nozzle identity, fittings, clearances and support design cannot be inferred from these graphics.
+
+Only documented endpoint relations with a supported route class and both endpoints placed receive a route. Supply options, cooling-function references, unplaced interfaces and unreviewed safety/discharge lines do not become physical pipes. Rack coordinates, direction markers, process colors and separate rectangular electrical trays are display conventions, not certified plant-standard markings. Functional dependencies are still navigable as relationships. No SVG screenshot or background photograph substitutes for 3D assets.
+
+## Storage review
+- ES0001: thesis Table 3 and p. 37 identify 132 kWh usable and 15 kW; selection follows a 120–132 kWh sizing objective. Six towers at 22.08 kWh each do not replace the reported usable capacity. The earlier 90 kWh lead has no identified source revision and remains visible as a discrepancy.
+- BE0202: thesis pp. 38 and 52 support two bundles of 20 cylinders, 50 L per cylinder, 2.0 m³ total at 300 bar design pressure. Type IV remains an unconfirmed overview claim.
+- BE0201: separate compressor upstream buffer, 20–40 bar (p. 38, sheets 2 and 6). Not interchangeable with ES0002.
+- ES0002: metal-hydride hydrogen/heat storage, sheet 6 and thesis Table 3. Individual module count, surveyed position and capacity not asserted.
+- BE0301 / BE0302: different stratified-water tanks. Table 3 specifies 20–35 °C and 60–75 °C respectively. Sheet 3 distinguishes their tags and instrumentation. The reported 1,500 L for each tank remains unconfirmed, not registered as a rating.
+
+## Source artwork
+The submitted thesis, six-sheet drawing PDF and poster were available. The poster contains plan and 3D views, not editable CAD. The public TH Nürnberg RealEnergy overview describes the process chain and hydride research; the separate detailed overview graphic was not supplied as a standalone file. The six drawing title blocks name Magnus Krack as author and Thomas Metz as approver for the Faculty of Process Engineering. Technical approval is not itself a redistribution license. Permission for the lab representation is accepted. Confirm authority for public redistribution of the original sheets before populating `lab-sheet-assets.mjs`; do not blanket-classify public engineering facts as confidential. The preparation tool verifies the original PDF digest, exports only specifically authorized pages and orients them for reviewed anchors. Local review packages can already display original sheets without publishing the files.
+
+Acceptance pending: actual desktop/mobile inspection, camera/pick coverage including new placements, image/anchor registration for any published originals, full regression suite, visual collision and support review. This is a showable design concept, not a piping installation drawing.
