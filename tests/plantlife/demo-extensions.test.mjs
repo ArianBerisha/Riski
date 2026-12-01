@@ -1,0 +1,9 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {simulate} from '../../src/plantlife/route-b/lab-condition.mjs';
+import {spatialRoutes,routeMesh} from '../../src/plantlife/route-b/lab-routes.mjs';
+import {labMesh} from '../../src/plantlife/route-b/lab-geometry.mjs';
+const f=value=>({value}),a=(id,kind,x)=>({id,display:{primitive:f(kind),position:f([x,0,0]),dimensions:f([.5,.4,.4]),rotation:f([0,0,0])}}),assets=[a('PL0301','pump',0),a('BE0303','channel',1),a('pv','panel',2),a('vent','grille',3),a('LT 03.01','meter',4),a('SS07','terminal',5)],map=new Map(assets.map(a=>[a.id,a]));
+test('new display classes emit tagged compound meshes; pumps have a simulated wear profile',()=>{assets.forEach((a,i)=>{const v=labMesh(assets,{allowed:new Set([a.id])}).vertices;assert.ok(v.length>36*12&&v.every(Number.isFinite));for(let j=10;j<v.length;j+=12)assert.equal(v[j],i+1)});for(let n=1;n<=5;n++)assert.equal(simulate('PL030'+n).family,'wear')});
+test('drains remain low; functional summaries do not get duplicate pipes',()=>{const relation={value:['PL0301','BE0303','Wasserablauf'],status:'derived'},[d,s]=spatialRoutes(map,[{id:'catch',demoSegment:true,relation},{id:'parent',demoSegment:true,relation,summaryVia:'PL0301'}]);assert.equal(d.kind,'drain');assert.ok(d.points.length>1&&d.points.every(p=>p[1]<=.4));assert.equal(s.points.length,0);assert.ok(routeMesh([d]).vertices.every(Number.isFinite))});
+test('pipe streak coordinates accumulate along selected routes only, never on supports',()=>{const route={id:'a',kind:'pipe',color:[.2,.4,.6],points:[[0,0,0],[0,2,0],[3,2,0]]};const v=routeMesh([route],new Set(['a'])).vertices;const arcs=v.filter((_,i)=>i%12===11);assert.equal(Math.max(...arcs),5);assert.ok(arcs.includes(0)&&arcs.includes(-1));assert.ok(routeMesh([route],new Set(['other'])).vertices.filter((_,i)=>i%12===11).every(a=>a===-1))});

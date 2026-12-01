@@ -1,0 +1,15 @@
+# Inspecting the portfolio demonstration
+
+Start in the full 3D laboratory. Pick equipment or choose one of nine tour stops. The object register, generated P&ID, source sheets, selection highlights and condition study use the same persistent IDs. Use the medium selector or the media legend to emphasize connections. Playback multipliers are illustrative and do not represent fluid velocities. Reduced motion stops phase advancement and snaps camera transitions. Electrical trays and signal runs are not drawn as process piping.
+
+## Data layers
+
+The existing public register and source references remain intact. Display-only stations represent previously unplaced building interfaces, ventilation and level instruments. Cooling sheet 3 identifies PL0301–PL0305 and BE0303/BE0304. The demonstrator adds their tags, conceptual geometry and derived thermal segments. Parent functional edges remain inspectable but are not rendered as parallel pipes. Gravity drains remain near floor level. Hydrogen supply alternatives and cooling-function dependencies are relationships, not certified piping routes; no vent termination or safety performance is implied. The reconstructed P&ID is original SVG, not an approved drawing or a copy of the source artwork. Illustrative valves are connection annotations, not operating instructions. Original-sheet review remains separate.
+
+## Condition study
+
+PL-demo/1 uses eight teaching profiles (capacity, stack, wear, fouling, retention, inspection, conversion and filtration). Histories and projections are reproducible for a given asset and input tuple. There are 18 historical months, a reference point at month 0 and a 72-month forward horizon. The initial score is 100%, the comparison threshold 70%. Baseline history uses 300 hours per month. Load, monthly hours and start/stop factor affect projected equivalent age. A service at +6 multiplies equivalent age by 0.55; replacement resets it. RUL means months until the simulated comparison threshold, **not time until failure**. A threshold beyond the horizon is censored, not extrapolated. No condition data are written to the source records. Interface symbols and building zones have no fabricated lifetime. Expand Model assumptions to see the profile-specific coefficients. The equipment overview reorders assets when a scenario changes. Scenarios persist for the current model mount only.
+
+## Validation
+
+From the repository root run `node --test tests/*/*.test.mjs`. For actual desktop and touch-emulated Chromium, run `python tests/plantlife/browser_hydrogen.py` in an environment with Playwright and its Chromium browser installed. The browser test requires working WebGL/SwiftShader; it checks real picking, shader pixels, scenarios, P&ID keyboard selection, camera gestures and tour navigation. Still required before portfolio sign-off: actual browser execution, qualitative readability/clearance review, frame-time measurement and full platform regressions. Neither a source audit nor CPU mesh tests establish those results.

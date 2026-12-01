@@ -9,15 +9,15 @@ def verify(browser,url,mobile):
     ctx=browser.new_context(viewport={'width':390 if mobile else 1440,'height':940},is_mobile=mobile,has_touch=mobile,reduced_motion='reduce',service_workers='block');page=ctx.new_page();errors=[]
     page.on('pageerror',lambda e: errors.append(str(e)));page.on('requestfailed',lambda r: errors.append(r.url));page.on('console',lambda m:errors.append(m.text) if m.type=='error' else None);page.on('response',lambda r:errors.append(f'{r.status} {r.url}') if r.status>=400 else None)
     page.route('**/favicon.ico',lambda r:r.fulfill(status=204));page.goto(url)
-    reg=page.get_by_label('Object register');expect(reg.locator('option')).to_have_count(36);expect(page.locator('input[type=file]')).to_have_count(0)
+    reg=page.get_by_label('Object register');expect(reg.locator('option')).to_have_count(43);expect(page.locator('input[type=file]')).to_have_count(0)
     canvas=page.locator('.rb-stage canvas[tabindex]');expect(canvas).to_be_visible();assert canvas.evaluate("c=>!!c.getContext('webgl')&&!c.getContext('webgl').isContextLost()")
     btn=lambda n:page.get_by_role('button',name=n,exact=True)
     btn('Walls: solid').click();btn('Walls: frame').click();expect(btn('Walls: off')).to_be_visible();reg.select_option('EN0401');expect(page.locator('#rb-detail figure')).to_contain_text('400 W');graph=page.locator('[data-condition="EN0401"]');out=graph.locator('output');before=out.inner_text();graph.get_by_label('Load factor').select_option('1.4');expect(out).not_to_have_text(before)
     btn('Source sheets').click();sheets=page.get_by_label('Drawing',exact=True)
     for n,count in enumerate((4,14,8,2,5,6),1):
         sheets.select_option(str(n));expect(page.locator('[data-id]')).to_have_count(count)
-    btn('P&ID / PFD').click();expect(page.get_by_text('PlantLife Demonstration P&ID – reconstructed and supplemented',exact=True)).to_be_visible();expect(page.locator('[data-link]')).to_have_count(41)
-    tag=page.locator('[data-pid-asset="EN0601"]').first;tag.focus();page.keyboard.press('Enter');expect(reg).to_have_value('EN0601');page.locator('[data-link="link-6"]').click();expect(page.locator('#rb-detail')).to_contain_text('link-6');btn('3D').click();btn('Overhead routes').click()
+    btn('P&ID / PFD').click();expect(page.get_by_text('PlantLife Demonstration P&ID – reconstructed and supplemented',exact=True)).to_be_visible();expect(page.locator('[data-link]')).to_have_count(48)
+    tag=page.locator('[data-pid-asset="EN0601"]').first;tag.focus();page.keyboard.press('Enter');expect(reg).to_have_value('EN0601');page.locator('[data-link="link-6"]').focus();page.keyboard.press('Enter');expect(page.locator('#rb-detail')).to_contain_text('link-6');btn('3D').click();btn('Overhead routes').click()
     ids=reg.locator('option').evaluate_all('os=>os.map(o=>o.value).filter(Boolean)')
     for asset in ids:
         if asset in ('room','zone-control','zone-store'):continue
