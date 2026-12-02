@@ -1,7 +1,29 @@
 media:
-  input: assets/portfolio
-  output: assets/portfolio
+  input: assets
+  output: assets
 content:
+  - name: media-manifest
+    label: Brand and portfolio images
+    type: file
+    path: content/media.json
+    format: json
+    fields:
+      - name: logo
+        type: object
+        fields: &mediafields
+          - { name: path, type: image }
+          - { name: position, type: string, description: 'Horizontal and vertical focal point, e.g. 50% 50%' }
+          - name: alt
+            type: object
+            fields: &bilingual
+              - { name: de, type: string }
+              - { name: en, type: string }
+          - { name: caption, type: object, fields: *bilingual }
+      - { name: homeHero, type: object, fields: *mediafields }
+      - { name: plantPreview, type: object, fields: *mediafields }
+      - { name: mobilityPreview, type: object, fields: *mediafields }
+      - { name: visionHero, type: object, fields: *mediafields }
+      - { name: aboutHero, type: object, fields: *mediafields }
   - name: portfolio-de
     label: Portfolio · Deutsch
     type: file
@@ -24,9 +46,21 @@ content:
           - { name: loading, type: string }
           - { name: failed, type: string }
           - { name: controls, type: string }
+          - { name: preview, type: string }
+          - { name: fit, type: string }
+          - { name: mapError, type: string }
           - { name: footer, type: string }
           - { name: repo, type: string }
           - { name: repoUrl, type: string }
+      - name: apps
+        type: object
+        fields:
+          - name: plantlife.html
+            type: object
+            fields: &appFields
+              - { name: title, type: string }
+              - { name: description, type: text }
+          - { name: mobility.html, type: object, fields: *appFields }
       - name: pages
         type: object
         fields:
@@ -40,13 +74,12 @@ content:
                 type: object
                 list: true
                 fields:
-                  - { name: id, type: string, description: Stable section anchor }
+                  - { name: id, type: string }
                   - { name: type, type: select, options: { values: [intro, feature, essay, closing] } }
-                  - { name: preview, type: string, description: 'Homepage only: plant or route' }
+                  - { name: preview, type: string }
                   - { name: label, type: string }
                   - { name: title, type: string }
                   - { name: text, type: text }
-                  - { name: caption, type: string }
                   - { name: action, type: string }
                   - { name: href, type: string }
           - name: vision
@@ -55,8 +88,7 @@ content:
               - { name: label, type: string }
               - { name: title, type: string }
               - { name: intro, type: text }
-              - { name: image, type: image }
-              - { name: alt, type: string }
+              - { name: media, type: string }
               - { name: action, type: string }
               - { name: href, type: string }
               - *sections
