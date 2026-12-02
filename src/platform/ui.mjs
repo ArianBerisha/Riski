@@ -15,7 +15,7 @@ export function shell(){
   const logo=link('','platform.html'+lng);logo.className='brand';logo.setAttribute('aria-label','RISKⁱ');
   const word=node('span','RISK');word.className='wordmark';word.append(node('sup','i'),node('i'));logo.append(word);
   const nav=node('nav');nav.setAttribute('aria-label',t('Produkte','Products'));
-  for(const [name,path,dev] of [['Classic Mobility','classic.html'],['PlantLife Intelligence','engineering.html',true],['Mobility Intelligence','routes.html',true]]){
+  for(const [name,path,dev] of [['Mobility Intelligence','mobility.html'],['PlantLife Intelligence','engineering.html',true]]){
     const a=link(name,path+lng);if(dev)a.append(node('small',t('Entwicklung','Development')));else a.style.fontWeight='700';
     if(location.pathname.endsWith('/'+path))a.setAttribute('aria-current','page');nav.append(a);
   }
