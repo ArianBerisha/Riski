@@ -1,5 +1,5 @@
 {
-  ".": ["index.html","vision.html","about.html","plantlife.html","mobility.html","industrial.html","platform.html","technology.html","engineering.html","classic.html","routes.html","suite.html","manifest.webmanifest","platform.css","design-tokens.css","NOTICE.md","sw.js"],
+  ".": ["index.html","vision.html","about.html","plantlife.html","mobility.html","urban.html","industrial.html","platform.html","technology.html","engineering.html","classic.html","routes.html","suite.html","manifest.webmanifest","platform.css","design-tokens.css","NOTICE.md","sw.js"],
   "content": ["media.json"],
   "content/portfolio": ["de.json","en.json","map.de.json","map.en.json"],
   "data": ["registry.json","parameters.json","browser_registry.json"],
@@ -7,7 +7,7 @@
   "docs": ["Personal_Quantitative_Risk_Assessment_PQRA.pdf"],
   "src/platform": ["public-files.json","preferences.mjs","ui.mjs","identity.mjs","brand.css","experience.css","intelligence.css"],
   "src/portfolio": ["site.css","site.mjs","home.css","home.mjs","architecture.mjs","twin.mjs","lab-still.mjs","route-preview.mjs"],
-  "src/mobility": ["model.mjs","workspaces.mjs","workspaces.css","records.mjs","timeline.mjs","history-chart.mjs","compat.mjs","journey.css","journey.mjs","journey-view.mjs","car-view.mjs"],
+  "src/mobility": ["urban-data.mjs","urban-analysis.mjs","urban-view.mjs","urban.css","model.mjs","workspaces.mjs","workspaces.css","records.mjs","timeline.mjs","history-chart.mjs","compat.mjs","journey.css","journey.mjs","journey-view.mjs","car-view.mjs"],
   "src/classic": ["assessment.mjs","evidence.mjs","reviewed.mjs","trajectory.mjs","plot.mjs","result.mjs"],
   "src/routes": ["map-view.mjs","providers.mjs","osm.mjs","viewport.mjs","inspect.mjs","composition.mjs","intelligence.mjs","analysis.mjs"],
   "src/prediction": ["series.mjs"],
