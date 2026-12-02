@@ -1,1 +1,3 @@
-Editorial copy: `content/portfolio/de.json` and `en.json`. Map-preview buttons, status messages, categories and attribution labels: `content/portfolio/map.de.json` and `map.en.json`. Logo, hero and preview paths, focal points, alternative text and captions: `content/media.json`. Full instructions: [Editing content and media](EDITING_CONTENT_AND_MEDIA.md). Do not use the historical `assets/risk-i-logo-reference.jpeg` in place of the authoritative uploaded image.
+The RISKⁱ header and footer mark is styled text, with the original superscript i and terracotta dot. The supplied JPEG is a visual reference only; do not install it or assign it as the header logo or favicon. This supersedes the earlier binary-upload gate.
+
+Edit editorial copy in `content/portfolio/de.json` and `en.json`, route-preview controls in `map.de.json` and `map.en.json`, and editorial imagery in `content/media.json`. See [Editing content and media](EDITING_CONTENT_AND_MEDIA.md).
