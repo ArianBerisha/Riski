@@ -1,13 +1,18 @@
-# Portfolio refactor audit
+# Runtime and reference dependencies
 
-The editorial and application shells now use the same semantic wordmark factory but retain their original typography and layout classes. The supplied JPEG is a brand reference only. **The previous binary upload requirement is withdrawn.** Neither the header, favicon nor offline media install requires a logo file.
+Directory inventory and selected source inspection at `43fd31f6ad709ae1af7e86d2e18d5afc5a1cb40b`. This is not a byte-level review of every file or a browser acceptance result.
 
-| Area | Disposition |
+| Consumer | Dependency and disposition |
 |---|---|
-| HTML entry points | `plantlife.html` owns the laboratory; `engineering.html` preserves legacy query strings and fragments. Keep portfolio, Mobility, Vision and About; other historical aliases are not separate products. |
-| Shared platform | Centralised mark, navigation data, language link and active state. Editorial and workspace layouts remain separate. |
-| Content and assets | Keep DE/EN editions and local editorial media with alt text, captions and focal points. The media registry excludes branding. |
-| Mobility / Classic / routes | Keep the three workspaces, numerical modules, evidence and persistence contracts. A historical filename does not establish dead code. |
-| PlantLife / industrial | Retain project model, renderer, controls and engineering data independently from the website copy. |
-| Reference files and tests | Retain historical data and fixtures; use `python tools/audit_portfolio.py` in a full checkout before removing files. |
-| Deployment | Static GitHub Pages; no backend required. Keep captures out of deployment. No deployment authorised by this correction. |
+| `index.html`, `about.html`, `vision.html` | `src/portfolio/site.mjs` and platform identity/preferences consume the DE/EN editions and media registry. `platform.html` is a bookmark, not another homepage. The optional homepage twin uses the same public-model, revision, stations and project-state transforms as the PlantLife lab. Its ES imports are explicit; the preview remains lazy-loaded. |
+| `plantlife.html` | `route-b/entry.mjs` imports `lab-view.mjs`. Equipment selection updates the scene, contextual inspector, schematic and sheet viewer. Public project JSON is distinct from optional loopback-only project input. `lab-sheet-assets.mjs` currently declares no cleared original sheets. Do not infer publication rights from a source filename. |
+| `mobility.html` | `workspaces.mjs` → Today / Journey / Trajectory. Journey's manual mode calls `evaluateDay`; the car view normalizes provider segments then maps compatible vehicle-km to the same assessment. `records.mjs` preserves legacy scalar values separately from complete and partial assessments. `classic.html`, `routes.html`, `suite.html` use the compatibility adapter; not alternate model implementations. |
+| Industrial lab | `industrial/generate.mjs` imports Route B solver/network and intelligence context; its source digest includes solver, paths, network, context and generator bytes. Code outside the public laboratory entry graph can therefore be essential to experiments. Do not remove it based on UI reachability. |
+| Numerical and historical references | AP1 pins `app.js` and `data/registry.json`. `validate_accumulation_v361.py` reads `pkw-model-v34.js`; `validate_v371.py` reads `risk-ui-v37.js`; `validate_v38.py` checks historical navigation and CSS. `pkw-model-v37.js` patches globals and loads `data/parameters.json`; it is not an ES-module replacement for the active calculation core. Preserve all until release-specific contracts are accounted for. |
+| Deployment and offline | Inventory: `src/platform/public-files.json` plus image paths in `content/media.json`. `sw.js` uses it at installation; `scripts/public_site.py` stages it; `tools/check_pages_artifact.py` compares archive paths and hashes. The Pages workflow still uploads `.`. A correct staging fixture is not proof of a safe deployed site. |
+
+## Checks and unresolved work
+
+Run `python -m unittest discover -s tests/pages -v` for staging contracts. Staging checks literal local module imports, stylesheet references and HTML links before creating the destination, and rejects repository-only directories, hidden paths, Python and database files. It does not interpret computed JavaScript or replace runtime network inspection. Keep editorial media and dynamically fetched datasets explicitly declared.
+
+Run the domain tests and browser journeys in [DEVELOPMENT.md](DEVELOPMENT.md) against the full source and the actual staged `/Riski/` tree. In particular, `tests/plantlife/sw-lab.test.mjs` mocks cache installation using the previous contract (no `fetch` or `Request`), and expects private paths not to be intercepted. The current worker handles same-scope GETs more broadly than that contract. Reconcile behavior and exercise offline cold start; do not remove the privacy assertions. A separate PR-only workflow with `contents: read` and no deployment job is appropriate. Writing workflow YAML was denied; the existing deployment workflow is not a CI substitute.

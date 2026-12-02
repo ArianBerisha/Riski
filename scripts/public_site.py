@@ -1,10 +1,48 @@
 """Stage the offline runtime and editorial media in a new directory."""
 import argparse
 import json
+from html.parser import HTMLParser
 from pathlib import Path
+import re
 import shutil
+from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+class Links(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.refs = []
+
+    def handle_starttag(self, tag, attrs):
+        self.refs.extend(v for k, v in attrs if k in ('href', 'src') and v)
+
+
+MODULE = re.compile(r'''(?:\bfrom\s*|\bimport\s*(?:\(\s*)?)["'](\.{1,2}/[^"']+)["']''')
+STYLE = re.compile(r'''(?:url\(\s*|@import\s+(?=["']))["']?([^)"'\s;]+)''')
+
+
+def check_dependencies(root, paths):
+    for path in sorted(paths):
+        source = root / path
+        if path.suffix == '.html':
+            links = Links()
+            links.feed(source.read_text(encoding='utf-8'))
+            refs = links.refs
+        elif path.suffix in ('.js', '.mjs'):
+            refs = MODULE.findall(source.read_text(encoding='utf-8'))
+        elif path.suffix == '.css':
+            refs = STYLE.findall(source.read_text(encoding='utf-8'))
+        else:
+            continue
+        for ref in refs:
+            url = urlsplit(ref)
+            if url.scheme or url.netloc or not url.path:
+                continue
+            target = (source.parent / unquote(url.path)).resolve()
+            if not target.is_relative_to(root) or target.relative_to(root) not in paths:
+                raise ValueError(f'{path}: {ref} not staged')
 
 
 def inventory(root):
@@ -19,8 +57,13 @@ def inventory(root):
             paths.add(path)
     for path in paths:
         src = root / path
+        if (path.parts[0] in ('industrial', 'tests', 'tools', 'scripts')
+                or any(part.startswith('.') for part in path.parts)
+                or path.suffix.lower() in ('.sqlite', '.sqlite3', '.db', '.py')):
+            raise ValueError(f'Cannot stage repository-only file: {path}')
         if path.is_absolute() or '..' in path.parts or src.resolve() != src or not src.is_file():
             raise ValueError(f'Missing or unsafe site member: {path}')
+    check_dependencies(root, paths)
     return paths
 
 
