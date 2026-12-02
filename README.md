@@ -1,165 +1,60 @@
 # RISKⁱ
-### Engineering Intelligence for Physical Systems
 
-RISKⁱ is an independent engineering project exploring how digital representations, physics-based models and transparent decision methods can improve the design, operation and sustainability of technical systems.
+RISKⁱ is Arian Berisha’s engineering portfolio. Its two interactive applications answer different questions: **how does equipment condition change in a process system**, and **how much of a journey can be assessed with the available risk evidence?** Both run in the browser, in German or English, without an application backend.
 
-The project currently focuses on two engineering applications: **PlantLife Intelligence** and **Mobility Intelligence**.
+[Homepage](https://arianberisha.github.io/Riski/) · [Open PlantLife](https://arianberisha.github.io/Riski/plantlife.html) · [Open Mobility](https://arianberisha.github.io/Riski/mobility.html)
 
-[Website](https://arianberisha.github.io/Riski/) · [PlantLife](https://arianberisha.github.io/Riski/plantlife.html) · [Mobility](https://arianberisha.github.io/Riski/mobility.html)
+## PlantLife Intelligence
 
----
+Select a component in the hydrogen research laboratory, follow its connections in the process diagram, then inspect its engineering data and drawing references. The 3D view, P&ID/PFD and inspector use the same equipment identifiers, so switching views does not change which component you are investigating.
 
-## Applications
+For supported equipment, change load, operating hours or intervention assumptions to compare simulated condition trajectories. A source-sheet reference is not necessarily a bundled original drawing. The layout is a planning representation; the curves are demonstrations, not plant measurements, validated failure predictions or maintenance instructions.
 
-### PlantLife Intelligence
+## Mobility Intelligence
 
-**An interactive engineering demonstrator for industrial process systems.**
+| Workspace | What you can do |
+|---|---|
+| **Today** | Enter activities and exposure, adjust car or occupant assumptions, and inspect the estimated daily contribution in micromorts. |
+| **Journey** | Inspect route segments and the distance covered by the model. Compare a fictional campus route or use the available live routing services. For modes without routing, enter distance explicitly. |
+| **Trajectory** | Revisit assessments saved in this browser, distinguish complete from partial estimates, inspect a repeated-exposure scenario and export records. |
 
-PlantLife represents a hydrogen research laboratory as a digital engineering environment. It connects process layouts, equipment information, technical drawings and component-level condition models.
+A micromort is a one-in-a-million probability of death. A modelled estimate is not a personal prediction. Mobility checks the exposure denominator before applying a rate: vehicle-kilometres and person-kilometres are not interchangeable. An unassessed segment is reported as missing coverage, not as zero risk. Live route search uses external services; use the fictional route rather than entering confidential addresses.
 
-The application explores how engineers can understand interconnected equipment, investigate operating and degradation scenarios, and evaluate potential maintenance or intervention strategies.
+## Where to work
 
-Core areas:
-- Process and equipment representation
-- Interactive engineering visualisation
-- P&ID and technical drawing references
-- Equipment condition and degradation models
-- Intervention and lifecycle scenarios
+| Location | Responsibility |
+|---|---|
+| `index.html`, `plantlife.html`, `mobility.html` | Stable Pages entry points. Other root HTML files preserve older bookmarks. |
+| [`src/portfolio/`](src/portfolio/), [`src/platform/`](src/platform/) | Homepage previews; shared wordmark, navigation, locale, UI and public-file inventory. |
+| [`src/plantlife/`](src/plantlife/) | Laboratory data adapters, rendering, diagrams and condition models. The active lab starts in `route-b/entry.mjs`. |
+| [`src/mobility/`](src/mobility/), [`src/routes/`](src/routes/), [`src/classic/`](src/classic/) | Workspaces and local history; route providers and geometry; evidence-aware assessment and projections. `classic/` is not a second public product. |
+| [`data/`](data/), [`content/`](content/), [`assets/`](assets/) | Engineering data and mobility catalogs; editable bilingual copy and media references; artwork. |
+| [`tests/`](tests/), [`scripts/`](scripts/), [`tools/`](tools/) | Model and application regressions; preview and staging; repository and artifact checks. |
+| [`docs/`](docs/), [`.github/workflows/`](.github/workflows/) | Engineering references, design and development notes; Pages automation. |
 
-PlantLife is a simulation-oriented demonstrator. It is not connected to a live industrial plant.
+`app.js` is the frozen AP1 regression input. It stays at its pinned reference path and is not published. `data/registry.json` is both a pinned input and an active runtime dependency. The public stylesheets, web manifest and root-scoped service worker retain their existing URLs. See the [runtime map](docs/ARCHITECTURE.md) before moving model or data files.
 
-[Open PlantLife](https://arianberisha.github.io/Riski/plantlife.html)
+## Run locally
 
-### Mobility Intelligence
+From the repository root, serve the files over HTTP rather than opening the HTML directly:
 
-**A quantitative approach to understanding mobility-related risk.**
-
-Mobility applies a rate-based risk methodology to everyday activities and journeys. It translates exposure and activity-specific risk rates into comparable estimates, while making assumptions and data limitations explicit.
-
-The application is organised around three perspectives:
-
-- **Today** – assessment of daily activity and accumulated risk.
-- **Journey** – estimation of risk associated with individual journeys.
-- **Trajectory** – review of saved journeys and historical exposure.
-
-The calculation methodology preserves compatible exposure units and distinguishes missing evidence from zero risk.
-
-Results are estimates based on available reference rates and assumptions, not individual safety predictions.
-
-[Open Mobility](https://arianberisha.github.io/Riski/mobility.html)
-
----
-
-## Engineering Approach
-
-RISKⁱ is built around a few principles:
-
-**Physical plausibility**
-
-Engineering models should respect physical constraints and established relationships.
-
-**Transparent assumptions**
-
-Inputs, reference data, uncertainties and model limitations should remain understandable.
-
-**System-level thinking**
-
-Technical decisions should consider interactions between components rather than evaluating equipment in isolation.
-
-**Lifecycle perspective**
-
-Energy consumption, material use, maintenance, useful life and end-of-life considerations all matter when evaluating sustainability.
-
-**Human engineering judgment**
-
-Models and digital tools support engineering decisions. They do not replace technical accountability.
-
----
-
-## Technology and Development Direction
-
-The applications combine browser-based engineering interfaces with structured data, calculation models and interactive visualisations.
-
-The broader development direction explores the integration of:
-
-- Digital twins and digital engineering models
-- Physics-based simulation
-- Probabilistic condition and risk models
-- Sustainable process and system optimisation
-- AI-assisted engineering analysis
-
-AI integration is an evolving development direction, not a claim that autonomous engineering capabilities are already implemented.
-
-The intention is to connect technical models and engineering tools in ways that make complex systems easier to investigate and improve.
-
----
-
-## Architecture
-
-RISKⁱ is deliberately focused on two independent applications supported by a small shared platform.
-
-The repository separates:
-
-- Application entry points and interfaces
-- Shared navigation, localisation and UI components
-- Engineering models and application data
-- Visual assets and content
-- Regression tests and scientific reference material
-- Development, staging and deployment tooling
-
-The public website is a static application hosted through GitHub Pages. Internal development resources and regression references are kept separate from the public runtime unless explicitly required.
-
-German and English are supported throughout the portfolio.
-
----
-
-## Scientific Integrity and Limitations
-
-RISKⁱ is an evolving engineering demonstrator, not a production-certified industrial system.
-
-In particular:
-
-- PlantLife does not currently receive live operational plant data.
-- Condition and degradation models are demonstrative and require asset-specific calibration before operational use.
-- Mobility estimates depend on the quality, applicability and units of their underlying reference rates.
-- Synthetic or simulated data must not be interpreted as measured operational evidence.
-- AI-generated suggestions are not substitutes for validated engineering calculations or accountable human decisions.
-
-The distinction between measured evidence, model assumptions and simulated scenarios is fundamental to the project.
-
----
-
-## Development
-
-RISKⁱ is designed as a static web application.
-
-For local preview, serve the repository through a local HTTP server rather than opening HTML files directly.
-
-For example, with Python installed:
-
-```bash
-python -m http.server 8000
+```sh
+python -m http.server 8783 --bind 127.0.0.1
 ```
 
-Then open `http://localhost:8000/` in your browser.
+Open <http://127.0.0.1:8783/>. Use `?lang=en` or `?lang=de` to select the language. There is no bundler, dependency installation or model-training service required for the website. Platform-specific launchers are under `scripts/`; see [development instructions](docs/DEVELOPMENT.md).
 
-Development and test procedures are documented in the repository's development documentation.
+## Verify changes
 
-The project uses regression tests to protect scientific calculations, application behaviour and the public deployment boundary.
+From the repository root, use Node 24 for the numerical and application checks. The following selection runs the AP1 reference comparison separately from the 38 application, navigation and offline-policy tests (POSIX shell):
 
----
+```sh
+node tests/ap1/reference.mjs
+node --test tests/mobility/*.test.mjs tests/plantlife/anchor-review.test.mjs tests/plantlife/lab-composed.test.mjs tests/plantlife/public-release.test.mjs tests/plantlife/lab-condition.test.mjs tests/plantlife/sw-lab.test.mjs tests/portfolio/*.test.mjs
+```
 
-## Project Status
+With Python 3.12, run `python -m unittest discover -s tests/pages -v` to test staging, archive verification and serving the full staged site below `/Riski/`. The final HTTP check needs permission to open a loopback socket. Browser acceptance is separate: numerical parity and matching archive hashes do not establish that equipment picking or mobile layouts work.
 
-RISKⁱ is under active development.
+The [Pages workflow](.github/workflows/static.yml) stages the explicit public inventory, verifies the archive and uploads **only the staged directory**. It does not publish the source checkout. See the [verification record](docs/REPOSITORY_AUDIT.md) for what has actually been tested.
 
-The current focus is on improving the two core applications:
-
-1. **PlantLife:** developing a coherent, explorable industrial engineering demonstrator.
-2. **Mobility:** maintaining a transparent and reproducible quantitative risk methodology.
-
-Future work will focus on more advanced physical simulation, lifecycle assessment and carefully validated AI-assisted engineering workflows.
-
----
-
-**RISKⁱ — From technical models to better engineering decisions.**
+[Edit homepage content and media](docs/CONTENT_AND_MEDIA.md) · [Interface conventions](docs/DESIGN.md) · [Responsible use](NOTICE.md)

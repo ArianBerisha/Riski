@@ -1,6 +1,6 @@
 @echo off
 setlocal
-cd /d "%~dp0"
+cd /d "%~dp0.."
 where py >nul 2>nul
 if %errorlevel%==0 (
   start "RISK-i local server" /min cmd /c "py -m http.server 8783 --bind 127.0.0.1"
