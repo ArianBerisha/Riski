@@ -5,5 +5,8 @@ export function language(query, storage) {
     try{storage?.setItem('riski.platform.lang',requested)}catch{}
     return requested;
   }
-  try{return storage?.getItem('riski.platform.lang')==='en'?'en':'de'}catch{return 'de'}
+  try{const current=storage?.getItem('riski.platform.lang');if(current==='de'||current==='en')return current}catch{}
+  // Read through the former Classic preference only for a direct, unqualified Mobility entry.
+  try{if(globalThis.location?.pathname.endsWith('/mobility.html')){const old=globalThis.localStorage?.getItem('r8l');if(old==='en'||old==='de')return old}}catch{}
+  return 'de';
 }
