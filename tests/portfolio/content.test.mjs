@@ -1,0 +1,8 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync,existsSync} from 'node:fs';
+const base=new URL('../../',import.meta.url),file=p=>new URL(p,base),get=p=>readFileSync(file(p),'utf8');
+const editions=['de','en'].map(l=>JSON.parse(get(`content/portfolio/${l}.json`)));
+const paths={home:'index.html',technology:'technology.html',about:'about.html'};
+for(const [i,c] of editions.entries())test(`edition ${i}: links, anchors, images and sections`,()=>{for(const [key,p] of Object.entries(c.pages)){const ids=p.sections.map(x=>x.id);assert.equal(ids.length,new Set(ids).size);assert.ok(get(paths[key]).includes(`data-page="${key}"`));for(const x of [p,...p.sections,...c.navigation]){if(x.image){assert.ok(x.image.startsWith('assets/portfolio/'));assert.ok(existsSync(file(x.image)));assert.ok(x.alt?.trim())}if(x.href){const target=new URL(x.href,file(paths[key]));assert.equal(target.protocol,'file:');assert.ok(existsSync(new URL(target.pathname,'file:///')),target.pathname);const next=Object.keys(paths).find(k=>target.pathname===file(paths[k]).pathname);if(target.hash&&next)assert.ok(c.pages[next].sections.some(s=>s.id===target.hash.slice(1)),target.href)}}}assert.equal(c.pages.home.sections.filter(x=>x.href?.startsWith('mobility.html')).length,1);assert.equal(c.pages.home.sections.filter(x=>x.href==='engineering.html').length,1)});
+test('editions preserve public anchors and UI labels',()=>{for(const k of Object.keys(paths))assert.deepEqual(...editions.map(c=>c.pages[k].sections.map(s=>s.id)));assert.deepEqual(...editions.map(c=>Object.keys(c.ui).sort()));assert.equal(get('platform.html'),get('index.html'))});
