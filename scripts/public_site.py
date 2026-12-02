@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import shutil
 from urllib.parse import unquote, urlsplit
+from worker_policy import worker_bytes
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -73,7 +74,10 @@ def stage(root, output):
     for path in sorted(paths):
         target = output / path
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(root / path, target)
+        if path == Path('sw.js'):
+            target.write_bytes(worker_bytes(root, paths))
+        else:
+            shutil.copyfile(root / path, target)
     print(f'Staged {len(paths)} files in {output}')
 
 

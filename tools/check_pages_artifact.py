@@ -8,12 +8,13 @@ import tarfile
 import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
-from public_site import inventory, ROOT
+from public_site import inventory, ROOT, worker_bytes
 
 
 def verify(archive, reference):
     reference = reference.resolve()
-    expected = {p.as_posix() for p in inventory(reference)}
+    paths = inventory(reference)
+    expected = {p.as_posix() for p in paths}
     seen = set()
     with ExitStack() as stack:
         stream = stack.enter_context(open(archive, 'rb'))
@@ -29,7 +30,8 @@ def verify(archive, reference):
                 continue
             if not item.isfile() or name not in expected or name in seen:
                 raise ValueError(f'Unexpected artifact member: {item.name}')
-            if hashlib.sha256(tar.extractfile(item).read()).digest() != hashlib.sha256((reference / name).read_bytes()).digest():
+            wanted = worker_bytes(reference, paths) if name == 'sw.js' else (reference / name).read_bytes()
+            if hashlib.sha256(tar.extractfile(item).read()).digest() != hashlib.sha256(wanted).digest():
                 raise ValueError(f'Wrong revision: {name}')
             seen.add(name)
     if seen != expected:
