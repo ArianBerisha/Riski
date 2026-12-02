@@ -12,6 +12,5 @@
   "src/routes": ["map-view.mjs","providers.mjs","osm.mjs","viewport.mjs","inspect.mjs","composition.mjs","intelligence.mjs","analysis.mjs"],
   "src/prediction": ["series.mjs","chart.mjs"],
   "src/plantlife": ["facility.css"],
-  "src/plantlife/route-b": ["public-model.mjs","entry.mjs","evidence.mjs","lab-state.mjs","lab-geometry.mjs","lab-scene.mjs","lab-view.mjs","lab-revision.mjs","lab-routes.mjs","lab-analysis.mjs","lab-sheet-view.mjs","lab-sheet-assets.mjs","lab-schematic.mjs","lab-condition.mjs","lab-condition-view.mjs","lab-stations.mjs","lab-auxiliaries.mjs","industrial-layout.mjs","industrial-mesh.mjs","drawing-layout.mjs","render-math.mjs","gpu.mjs","shading.mjs","orbit.mjs","project.css","service.css","twin.css","solver.mjs","lifecycle.mjs","paths.mjs","network.mjs"],
-  "src/intelligence": ["context.mjs","lab.css","client.mjs","lab.mjs","assistant.mjs","session.mjs","findings.mjs","registry-view.mjs","twin-panel.mjs"]
+  "src/plantlife/route-b": ["public-model.mjs","entry.mjs","evidence.mjs","lab-state.mjs","lab-geometry.mjs","lab-scene.mjs","lab-view.mjs","lab-revision.mjs","lab-routes.mjs","lab-analysis.mjs","lab-sheet-view.mjs","lab-sheet-assets.mjs","lab-schematic.mjs","lab-condition.mjs","lab-condition-view.mjs","lab-stations.mjs","lab-auxiliaries.mjs","industrial-layout.mjs","industrial-mesh.mjs","drawing-layout.mjs","render-math.mjs","gpu.mjs","shading.mjs","orbit.mjs","project.css","service.css","twin.css"]
 }
