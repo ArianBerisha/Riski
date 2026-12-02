@@ -6,7 +6,7 @@
   "data/plantlife": ["lab-public.json"],
   "docs": ["Personal_Quantitative_Risk_Assessment_PQRA.pdf"],
   "src/platform": ["public-files.json","preferences.mjs","ui.mjs","identity.mjs","brand.css","experience.css","intelligence.css","metrics.mjs"],
-  "src/portfolio": ["site.css","site.mjs","home.css","home.mjs","brand-layout.css","architecture.mjs","twin.mjs","lab-still.mjs","route-preview.mjs"],
+  "src/portfolio": ["site.css","site.mjs","home.css","home.mjs","architecture.mjs","twin.mjs","lab-still.mjs","route-preview.mjs"],
   "src/mobility": ["model.mjs","workspaces.mjs","workspaces.css","records.mjs","timeline.mjs","history-chart.mjs","compat.mjs","journey.css","journey.mjs","journey-view.mjs","car-view.mjs"],
   "src/classic": ["assessment.mjs","evidence.mjs","reviewed.mjs","trajectory.mjs","plot.mjs","result.mjs"],
   "src/routes": ["map-view.mjs","providers.mjs","osm.mjs","viewport.mjs","inspect.mjs","composition.mjs","intelligence.mjs","analysis.mjs"],
