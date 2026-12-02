@@ -1,11 +1,9 @@
-"""Run from a full checkout: python tools/audit_portfolio.py [--original-logo path]. Read-only."""
-import argparse,collections,hashlib,json,re,subprocess
+"""Read-only audit of a complete tracked checkout: python tools/audit_portfolio.py"""
+import collections,json,re,subprocess
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit,unquote
 root=Path(__file__).resolve().parents[1]
-ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--original-logo',type=Path);args=ap.parse_args()
-# Audit tracked files, not private developer files, caches or .git.
 files=[root/n for n in subprocess.check_output(['git','-C',str(root),'ls-files','-z']).decode().split('\0') if n];tracked=set(files);print('Tracked files by extension:',dict(sorted(collections.Counter(p.suffix for p in files).items())))
 issues=[];refs=[]
 def local(parent,ref):
@@ -25,12 +23,10 @@ for p in files:
    if local(p.parent,rel) not in tracked:issues.append(f'{p.relative_to(root)}: missing module {rel}')
 print('All engineering.html references (historical docs, tests, redirect and service-worker entries may be intentional):\n'+'\n'.join(refs))
 media=json.loads((root/'content/media.json').read_text());ed=[json.loads((root/f'content/portfolio/{lang}.json').read_text()) for lang in ['de','en']]
+if 'logo' in media:issues.append('The typographic wordmark is not an image slot')
 for key,item in media.items():
  if not item.get('alt',{}).keys()>={'de','en'}:issues.append(f'{key}: missing bilingual alt')
  if item['path'] and (not item['path'].startswith('assets/') or root/item['path'] not in tracked):issues.append(f'{key}: missing/untracked image {item["path"]}')
-logo=root/media['logo']['path'];expected=args.original_logo.read_bytes() if args.original_logo else None
-if logo.exists() and expected is not None and logo.read_bytes()!=expected:issues.append('Logo differs from supplied original')
-if logo.exists():print('Logo SHA-256:',hashlib.sha256(logo.read_bytes()).hexdigest())
 for c in ed:
  for n in c['navigation']:
   if n['href'].startswith('engineering.html') or local(root,n['href']) not in tracked:issues.append('Bad nav destination '+n['href'])

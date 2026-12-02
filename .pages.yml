@@ -3,12 +3,12 @@ media:
   output: assets
 content:
   - name: media-manifest
-    label: Brand and portfolio images
+    label: Portfolio images
     type: file
     path: content/media.json
     format: json
     fields:
-      - name: logo
+      - name: homeHero
         type: object
         fields: &mediafields
           - { name: path, type: image }
@@ -19,7 +19,6 @@ content:
               - { name: de, type: string }
               - { name: en, type: string }
           - { name: caption, type: object, fields: *bilingual }
-      - { name: homeHero, type: object, fields: *mediafields }
       - { name: plantPreview, type: object, fields: *mediafields }
       - { name: mobilityPreview, type: object, fields: *mediafields }
       - { name: visionHero, type: object, fields: *mediafields }
