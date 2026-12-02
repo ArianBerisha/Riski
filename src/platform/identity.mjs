@@ -1,8 +1,8 @@
-// One image and destination source for editorial and domain shells. No markup supplied by content.
+// Shared, local content and media; editorial and application layouts keep distinct behaviour.
 import {localized} from '../portfolio/architecture.mjs';
 const root=new URL('../../',import.meta.url),cache=new Map();
 function json(path){if(!cache.has(path))cache.set(path,fetch(new URL(path,root)).then(r=>{if(!r.ok)throw Error(path);return r.json()}).catch(e=>{cache.delete(path);throw e}));return cache.get(path)}
-export async function identity(lang){const [edition,media]=await Promise.all([json(`content/portfolio/${lang}.json`),json('content/media.json')]);return {edition,media,lang}}
+export async function identity(lang){if(!document.querySelector('link[data-brand-layout]')){const sheet=document.createElement('link');sheet.rel='stylesheet';sheet.setAttribute('data-brand-layout','');sheet.href=new URL(document.body.dataset.page==='home'?'src/portfolio/brand-layout.css':'src/platform/brand.css',root).href;document.head.append(sheet)}const [edition,media]=await Promise.all([json(`content/portfolio/${lang}.json`),json('content/media.json')]);return {edition,media,lang}}
 export function asset(path){if(typeof path!=='string'||!/^assets\/[\w./ -]+$/.test(path)||path.split('/').includes('..'))throw Error('Use a repository-relative assets/ path');return new URL(path,root).href}
 export function mediaImage(record,lang){const img=document.createElement('img');img.src=asset(record.path);img.alt=record.alt?.[lang]??'';img.style.objectPosition=record.position||'50% 50%';return img}
 export function mark({media,lang}){const a=document.createElement('a');a.className='brand-image-link';a.href=localized('index.html',location.href,lang);const image=mediaImage(media.logo,lang);image.width=image.height=64;image.className='brand-image';a.append(image);return a}
