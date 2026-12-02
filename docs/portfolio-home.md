@@ -1,0 +1,9 @@
+# Homepage: product media and boundaries
+
+The home edition uses `pages.home.sections`, not a generic photographic banner. In both language files, keep `#applications` on PlantLife, `#mobility` on Mobility and `#technology` on the suite concept. Inner pages still use their editorial stills. `preview: plant` renders the actual public twin; `preview: route` mounts the route preview. No homepage illustration is intended to substitute for project geometry.
+
+PlantLife: `lab-public.json → publicProject → labRevision → stations → projectState → labScene`. Full fit, frame walls, all placed assets and routable connections, as in the application. No private source artwork. Geometry is a planning representation; unplaced items are not given invented positions. If WebGL fails, Canvas 2D draws a still from `industrialMesh` and `routeMesh` with the same fit projection. If the public data are unavailable the app link remains.
+
+Mobility: below-the-fold intersection loads the map component and provider, not the Journey application. Select a category or a line to inspect its segment. The default is Mobility’s fictional campus example without real map tiles. A separate action sends fixed public Berlin example coordinates to OSRM, requests Overpass context and draws real geometry over attributed OSM tiles. No visitor location or address is read. Incomplete context is not assigned a rate. The full risk evaluation is in the linked Journey workspace. The third section describes the shared concept and links to Technology, not to an invented application.
+
+QA: `node --test tests/portfolio/*.test.mjs tests/pages/entry.test.mjs`; `python tests/portfolio/browser.py BASE_URL SCREENSHOT_DIR` on a machine with Playwright Chromium. Verify the complete installation, orbit/fit, mobile layout, DE/EN, three campus segments, and actual external-service behaviour separately. A DOM check does not verify WebGL or current external-service availability.
