@@ -1,4 +1,4 @@
-"""Run from repo root: python tests/portfolio/browser.py [BASE_URL [OUTPUT_DIR]]. Requires Playwright Chromium and the installed logo."""
+"""Run from repo root: python tests/portfolio/browser.py [BASE_URL [OUTPUT_DIR]]. Requires Playwright Chromium."""
 import json,sys,tempfile
 from contextlib import contextmanager
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
@@ -15,7 +15,7 @@ def serve():
         try:yield f'http://127.0.0.1:{server.server_port}/'
         finally:server.shutdown();th.join()
 out=Path(sys.argv[2] if len(sys.argv)>2 else tempfile.mkdtemp(prefix='riski-browser-'));out.mkdir(parents=True,exist_ok=True);print(out)
-media=json.loads(Path('content/media.json').read_text());lab='plantlife.html'
+lab='plantlife.html'
 with serve() as base,sync_playwright() as pw:
     browser=pw.chromium.launch(args=['--use-angle=swiftshader','--enable-unsafe-swiftshader'])
     for w,h in [(1440,900),(390,844)]:
@@ -23,8 +23,8 @@ with serve() as base,sync_playwright() as pw:
         for lang in ['de','en']:
             c=json.loads(Path(f'content/portfolio/{lang}.json').read_text());other='en' if lang=='de' else 'de'
             for path,key in [('index.html','home'),('vision.html','vision'),('about.html','about'),(lab,None),('mobility.html',None)]:
-                page.goto(base+path+'?lang='+lang);logo=page.locator('header .brand-image');expect(logo).to_be_visible();expect(logo).to_have_attribute('alt',media['logo']['alt'][lang]);assert logo.evaluate('(i)=>i.decode().then(()=>i.naturalWidth===2048 && i.naturalHeight===2048)');assert logo.get_attribute('src')==base+media['logo']['path'];expect(page.locator('html')).to_have_attribute('lang',lang)
-                nav=page.locator('header nav a');assert nav.all_text_contents()==[n['label'] for n in c['navigation']];assert all('engineering.html' not in a.get_attribute('href') for a in nav.all());assert page.locator('link[rel=icon]').get_attribute('href')==base+media['logo']['path']
+                page.goto(base+path+'?lang='+lang);logo=page.locator('header a[aria-label="RISKⁱ"]');expect(logo).to_be_visible();expect(logo).to_have_text('RISKi');expect(logo.locator('sup')).to_have_text('i');expect(logo.locator('img,svg,picture')).to_have_count(0);expect(logo).to_have_attribute('href',base+'index.html?lang='+lang);assert logo.locator('sup').evaluate("s=>getComputedStyle(s).verticalAlign==='super'");expect(page.locator('html')).to_have_attribute('lang',lang)
+                nav=page.locator('header nav a');assert nav.all_text_contents()==[n['label'] for n in c['navigation']];assert all('engineering.html' not in a.get_attribute('href') for a in nav.all());assert not page.locator('link[rel=icon][href$="riski-logo.jpeg"]').count()
                 if key:
                     p=c['pages'][key];expect(page.locator('main')).to_contain_text(p['intro']);expect(page).to_have_title(p['label']+' · RISKⁱ');assert page.locator('main h1,main h2').all_text_contents()==([p['title']] if key!='home' else [])+[s['title'] for s in p['sections']]
                     if w<621:page.locator('.menu').click();expect(nav.first).to_be_visible();page.keyboard.press('Escape')
