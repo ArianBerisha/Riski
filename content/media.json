@@ -1,0 +1,8 @@
+{
+ "logo":{"path":"assets/brand/riski-logo.jpeg","alt":{"de":"RISKⁱ – Startseite","en":"RISKⁱ home"},"position":"50% 50%","caption":{"de":"","en":""}},
+ "homeHero":{"path":"","alt":{"de":"Räumliches Modell des Wasserstofflabors","en":"Spatial model of the hydrogen laboratory"},"position":"60% 48%","caption":{"de":"Wasserstoff-Reallabor · Planungsmodell","en":"Hydrogen laboratory · planning model"}},
+ "plantPreview":{"path":"","alt":{"de":"Gesamtansicht des Labormodells","en":"Full laboratory model"},"position":"50% 50%","caption":{"de":"","en":""}},
+ "mobilityPreview":{"path":"","alt":{"de":"Abschnitte einer Beispielroute","en":"Road sections of a sample journey"},"position":"50% 50%","caption":{"de":"","en":""}},
+ "visionHero":{"path":"assets/portfolio/span.svg","alt":{"de":"Seilverankerungen einer Brücke","en":"Steel cable anchorages on a bridge"},"position":"65% 50%","caption":{"de":"","en":""}},
+ "aboutHero":{"path":"assets/portfolio/span.svg","alt":{"de":"Detail einer Seilverankerung","en":"Detail of a cable anchorage"},"position":"38% 55%","caption":{"de":"","en":""}}
+}
