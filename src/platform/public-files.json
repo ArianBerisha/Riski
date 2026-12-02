@@ -5,12 +5,12 @@
   "data": ["registry.json","parameters.json","browser_registry.json"],
   "data/plantlife": ["lab-public.json"],
   "docs": ["Personal_Quantitative_Risk_Assessment_PQRA.pdf"],
-  "src/platform": ["public-files.json","preferences.mjs","ui.mjs","identity.mjs","brand.css","experience.css","intelligence.css","metrics.mjs"],
+  "src/platform": ["public-files.json","preferences.mjs","ui.mjs","identity.mjs","brand.css","experience.css","intelligence.css"],
   "src/portfolio": ["site.css","site.mjs","home.css","home.mjs","architecture.mjs","twin.mjs","lab-still.mjs","route-preview.mjs"],
   "src/mobility": ["model.mjs","workspaces.mjs","workspaces.css","records.mjs","timeline.mjs","history-chart.mjs","compat.mjs","journey.css","journey.mjs","journey-view.mjs","car-view.mjs"],
   "src/classic": ["assessment.mjs","evidence.mjs","reviewed.mjs","trajectory.mjs","plot.mjs","result.mjs"],
   "src/routes": ["map-view.mjs","providers.mjs","osm.mjs","viewport.mjs","inspect.mjs","composition.mjs","intelligence.mjs","analysis.mjs"],
-  "src/prediction": ["series.mjs","chart.mjs"],
+  "src/prediction": ["series.mjs"],
   "src/plantlife": ["facility.css"],
   "src/plantlife/route-b": ["public-model.mjs","entry.mjs","evidence.mjs","lab-state.mjs","lab-geometry.mjs","lab-scene.mjs","lab-view.mjs","lab-revision.mjs","lab-routes.mjs","lab-analysis.mjs","lab-sheet-view.mjs","lab-sheet-assets.mjs","lab-schematic.mjs","lab-condition.mjs","lab-condition-view.mjs","lab-stations.mjs","lab-auxiliaries.mjs","industrial-layout.mjs","industrial-mesh.mjs","drawing-layout.mjs","render-math.mjs","gpu.mjs","shading.mjs","orbit.mjs","project.css","service.css","twin.css"]
 }
