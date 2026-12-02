@@ -1,21 +1,22 @@
 # RISKⁱ
 
-Two interactive engineering applications, served as static files. [Open the portfolio](https://arianberisha.github.io/Riski/).
+[Open the portfolio](https://arianberisha.github.io/Riski/). The homepage leads directly to two static engineering applications, in German or English.
 
-- **[PlantLife Intelligence](plantlife.html)** — select equipment in the hydrogen research laboratory, follow process connections through the twin and diagram, and compare simulated condition and maintenance scenarios. Drawing references, assumed display geometry and measured values are not interchangeable.
+- **[PlantLife Intelligence](plantlife.html)** — select equipment in a hydrogen research laboratory, follow process connections through the twin and diagram, inspect drawing references and compare simulated condition and intervention scenarios. Planning geometry is not a survey; simulated values are not measurements.
 - **[Mobility Intelligence](mobility.html)** — assess daily exposure in **Today**, inspect route composition and coverage in **Journey**, and revisit saved results in **Trajectory**. Missing or incompatible exposure rates are not zero risk.
 
 ## Run and verify
 
-From the repository root, `python -m http.server 8783 --bind 127.0.0.1`. Open `http://127.0.0.1:8783/` (or `?lang=en`). No local inference service, package installation or frontend build is required.
+From the repository root, run `python -m http.server 8783 --bind 127.0.0.1`. Open `http://127.0.0.1:8783/` or use `?lang=en`. No training service or frontend build is required.
 
 ```sh
 node tests/ap1/reference.mjs
-node --test tests/mobility/records.test.mjs tests/plantlife/lab-condition.test.mjs tests/plantlife/sw-lab.test.mjs
+node --test tests/mobility/*.test.mjs tests/plantlife/lab-condition.test.mjs tests/plantlife/sw-lab.test.mjs tests/portfolio/*.test.mjs
 python -m unittest discover -s tests/pages -v
-python scripts/public_site.py /tmp/riski-preview/Riski
 ```
 
-`src/portfolio/` renders the homepage. `src/platform/` owns shared navigation, preferences, styling and the public inventory. `src/plantlife/route-b/` owns the laboratory; `src/mobility/`, `src/routes/` and `src/classic/` own the mobility workflows, routes and evidence-aware assessment. Edit public copy in `content/portfolio/{de,en}.json` and editorial media in `content/media.json`. Historical root `app.js` and `tests/ap1/` are numerical references, not shipped interfaces.
+`src/portfolio/` renders the homepage. `src/platform/` owns shared navigation, preferences, styling and the public inventory. `src/plantlife/route-b/` owns the laboratory; `src/mobility/`, `src/routes/` and `src/classic/` own the mobility workflows, routes and evidence-aware assessment. Copy and optional media are in `content/`. `app.js` and `tests/ap1/` are numerical references, not shipped interfaces.
 
-**Publication:** upload only a checked staged tree, never the source checkout. The current workflow still uploads `.`; this branch is not cleared for deployment. See [NOTICE.md](NOTICE.md). Neither demonstration provides operational or safety authorization.
+[Runtime map](docs/ARCHITECTURE.md) · [Development and testing](docs/DEVELOPMENT.md) · [Editing the homepage](docs/CONTENT_AND_MEDIA.md) · [Artifact verification and required Pages fix](docs/REPOSITORY_AUDIT.md).
+
+Only publish a verified staged directory, never the source checkout. Neither demonstration provides safety clearance. See [NOTICE.md](NOTICE.md).
