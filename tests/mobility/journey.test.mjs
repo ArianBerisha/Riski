@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {coordinates,normalizeRoute,evaluateJourney,parameterFor} from '../../src/mobility/journey.mjs';
+import {demoProvider} from '../../src/routes/providers.mjs';
+import {evidenceIndex} from '../../src/classic/evidence.mjs';
+const read=n=>JSON.parse(readFileSync(new URL(`../../data/${n}.json`,import.meta.url)));
+const d=read('registry'),rows=evidenceIndex(d,read('parameters'),read('browser_registry'));
+const raw=demoProvider.route(demoProvider.search('Werkstor')[0],demoProvider.search('Terminal')[0]);
+test('latitude first; reject out-of-range numbers without a geocoder lookup',()=>{assert.deepEqual(coordinates('50, 10').xy,[10,50]);assert.throws(()=>coordinates('91, 10'));assert.equal(coordinates('Werkstor 1'),null)});
+test('three environments retain identity, exposure, and the Classic survival product',async()=>{const r=await normalizeRoute(raw), s=evaluateJourney(r,d,rows);assert.equal(r.id,(await normalizeRoute(raw)).id);assert.equal(new Set(r.parts.map(p=>p.id)).size,3);assert.equal(s.coveredKm,11);const independently=-Math.expm1(-(3*2+4*4.37+4*1.2)*1e-9);assert.ok(Math.abs(s.endpoints.death.totalValue-independently)<1e-18);assert.ok(Math.abs(r.parts.reduce((n,p)=>n+p.percent,0)-100)<1e-12)});
+test('missing geometry, denominator and road context cannot produce a total',async()=>{await assert.rejects(normalizeRoute({...raw,km:12}));await assert.rejects(normalizeRoute(raw,'train'));const r=await normalizeRoute(raw);r.parts[1].road='unknown';const partial=evaluateJourney(r,d,rows);assert.equal(partial.coveredKm,7);assert.equal(partial.endpoints.death.totalValue,null);assert.ok(partial.endpoints.death.coveredValue>0);assert.equal(partial.endpoints.death.excluded.length,1);const blocked=new Map(rows);blocked.set('car',{...rows.get('car'),exposure_unit:'person_km'});assert.equal(evaluateJourney(r,d,blocked).endpoints.death.coveredValue,null);assert.ok(parameterFor({...r.parts[0],mode:'motorcycle'},rows.get('motorcycle'),d).reason)});
