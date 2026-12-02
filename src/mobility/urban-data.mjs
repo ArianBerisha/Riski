@@ -1,42 +1,21 @@
-export const areas={union:{name:'Union Square',box:[-73.996,40.730,-73.985,40.739]},flatiron:{name:'Flatiron',box:[-73.997,40.739,-73.985,40.747]}};
-export const terms='https://data.cityofnewyork.us/stories/s/Terms-of-Use/k9k7-3cje';
-export const years=[2022,2023,2024];
-const host='https://data.cityofnewyork.us/';
-export function queries(area,year){
- if(!Object.hasOwn(areas,area)||!years.includes(year))throw Error('scope');
- const [w,s,e,n]=areas[area].box,polygon=`POLYGON((${w} ${s},${e} ${s},${e} ${n},${w} ${n},${w} ${s}))`;
- const query=(id,select,where,order)=>host+'resource/'+id+'.json?'+new URLSearchParams({$select:select,$where:where,$order:order,$limit:'2001'});
- return [query('inkn-q76z','physicalid,full_street_name,rw_type,bike_lane,the_geom',`intersects(the_geom,'${polygon}')`,'physicalid'),query('h9gi-nx95','collision_id,crash_date,longitude,latitude,number_of_cyclist_injured,number_of_cyclist_killed',`longitude between ${w} and ${e} AND latitude between ${s} and ${n} AND crash_date >= '${year}-01-01T00:00:00' AND crash_date < '${year+1}-01-01T00:00:00' AND (number_of_cyclist_injured > 0 OR number_of_cyclist_killed > 0)`,'collision_id')];
+// Public, versioned data files; not a geocoder. Never send visitor locations.
+export const revision='9778a16784d1c00714eebded1e56d9b470fd383f';
+const base=`https://raw.githubusercontent.com/tagesspiegel/Unfallatlas-Berlin-2018/${revision}/`;
+export const files=[['unfaelle_berlin_2018_abschnitte.geo.json',2152995,'565ae5aaafc5ba4619a6cf155ca23bc6271a9b4a'],['unfaelle_berlin_2018.geo.json',4984820,'ab6a3432956b790a77eb441596637d27927537cb']];
+export const evidence={area:'Berlin',year:2018,crs:'WGS84',revision,atlas:'https://unfallatlas.statistikportal.de/',original:'Statistische Ämter des Bundes und der Länder · Unfallatlas 2018 · dl-de/by-2-0',licence:'https://www.govdata.de/dl-de/by-2-0',network:'Land Berlin · Detailnetz',association:'Tagesspiegel Unfallatlas 2018 · dn_id · ODC-By 1.0',source:'https://interaktiv.tagesspiegel.de/lab/alle-unfaelle-berlins-auf-einer-karte/',terms:'https://opendatacommons.org/licenses/by/1-0/',counts:'https://daten.berlin.de/datensaetze/radzahldaten-in-berlin'};
+export const modes=['all','IstRad','IstPKW','IstFuss','IstKrad','IstGkfz'];
+const coord=p=>Array.isArray(p)&&Number.isFinite(p[0])&&Number.isFinite(p[1])&&p[0]>=12.9&&p[0]<=14&&p[1]>=52.2&&p[1]<=52.8;
+const id=v=>v==null?'':String(v).trim();
+function props(feature){return Object.fromEntries(Object.entries(feature.properties??{}).map(([k,v])=>[k.toLowerCase(),v]))}
+export function study(roads,points){
+ if(!Array.isArray(roads?.features)||!Array.isArray(points?.features))throw Error('GeoJSON');
+ const network=new Map();let unmatched=0;
+ for(const f of roads.features){const p=props(f),key=id(p.dn_id),g=f.geometry,lines=g?.type==='LineString'?[g.coordinates]:g?.type==='MultiLineString'?g.coordinates:null;
+  if(!key||network.has(key)||!lines?.length||!lines.every(l=>l.length>=2&&l.every(coord)))throw Error('Detailnetz');
+  network.set(key,{id:key,name:String(p.str_name||key),area:String(p.oteil||p.bezirk||'Berlin'),lines,events:[]});}
+ for(const f of points.features){const p=props(f),road=network.get(id(p.dn_id));if(!road){unmatched++;continue}const xy=f.geometry?.coordinates,category=Number(p.ukategorie);if(!coord(xy)||![1,2,3].includes(category))throw Error('Unfallort');
+  const flags=Object.fromEntries(modes.slice(1).map(k=>{const v=p[k.toLowerCase()];return [k,v===1||v==='1'||v===true?true:v===0||v==='0'||v===false?false:null]}));road.events.push({xy,category,flags});}
+ if(!network.size)throw Error('Detailnetz');return {roads:[...network.values()],unmatched};
 }
-export function sources(area,year,at){return queries(area,year).map((query,i)=>({provider:i?'NYPD':'NYC OTI',dataset:i?'Motor Vehicle Collisions – Crashes':'Centerline',url:host+'d/'+(i?'h9gi-nx95':'inkn-q76z'),query,terms,retrieved:at,period:i?String(year):'current at retrieval',bbox:areas[area].box,crs:'EPSG:4326; longitude,latitude',resolution:i?'reported collision point':'road-bed segment',unit:i?'police-reported collision involving cyclist injury or death':'physical road-bed geometry',limitations:i?'Geolocated reports only; not all bicycle crashes.':'Current geometry; not historical lane conditions.'}));}
-const text=v=>typeof v==='string'||typeof v==='number'?String(v).trim():'';
-export function numeric(v){if((typeof v!=='number'&&typeof v!=='string')||text(v)===''||!Number.isFinite(Number(v)))throw Error('number');return Number(v)}
-function point(xy){if(!Array.isArray(xy)||xy.length<2)throw Error('coordinate');const p=xy.slice(0,2).map(numeric);if(Math.abs(p[0])>180||Math.abs(p[1])>=85)throw Error('coordinate');return p}
-function distinct(rows){if(new Set(rows.map(r=>r.id)).size!==rows.length||rows.some(r=>!r.id))throw Error('duplicate or empty ID');return rows}
-export function roads(input){const rows=input?.type==='FeatureCollection'?input.features.map(f=>({...f.properties,the_geom:f.geometry})):input;
- if(!Array.isArray(rows)||!rows.length||rows.length>2000)throw Error('network size');return distinct(rows.map(r=>{const g=r.the_geom,lines=g?.type==='LineString'?[g.coordinates]:g?.type==='MultiLineString'?g.coordinates:null;if(!lines?.length||lines.some(l=>!Array.isArray(l)||l.length<2||l.length>10000))throw Error('line geometry');return {id:text(r.physicalid),name:text(r.full_street_name)||text(r.physicalid),road:text(r.rw_type),bike:text(r.bike_lane),lines:lines.map(l=>l.map(point))}}));}
-// CSV adapter for numeric NYC crash exports; handles quoted fields and CRLF.
-export function csvRows(s){const rows=[],row=[];let v='',quoted=false;s=s.replace(/^\uFEFF/,'');for(let i=0;i<s.length;i++){const c=s[i];if(c==='"'){if(quoted&&s[i+1]==='"'){v+='"';i++}else quoted=!quoted}else if(!quoted&&(c===','||c==='\n')){row.push(v.replace(/\r$/,''));v='';if(c==='\n'){rows.push(row.splice(0))}}else v+=c}if(quoted)throw Error('CSV quote');if(row.length||v)rows.push([...row,v.replace(/\r$/,'')]);const head=rows.shift();if(!head||new Set(head).size!==head.length)throw Error('CSV header');return rows.map(a=>{if(a.length!==head.length)throw Error('CSV width');return Object.fromEntries(head.map((k,i)=>[k,a[i]]))});}
-export function events(input,area,year){if(!Object.hasOwn(areas,area)||!years.includes(year))throw Error('scope');const rows=typeof input==='string'?csvRows(input):input;if(!Array.isArray(rows)||rows.length>2000)throw Error('collision size');const [w,s,e,n]=areas[area].box;return distinct(rows.map(r=>{const xy=point([r.longitude,r.latitude]),day=text(r.crash_date).slice(0,10),inj=numeric(r.number_of_cyclist_injured),dead=numeric(r.number_of_cyclist_killed);if(![inj,dead].every(x=>Number.isSafeInteger(x)&&x>=0)||!(inj+dead)||!/^\d{4}-\d{2}-\d{2}$/.test(day)||new Date(day).toISOString().slice(0,10)!==day||Number(day.slice(0,4))!==year||xy[0]<w||xy[0]>e||xy[1]<s||xy[1]>n)throw Error('collision outside schema/scope');return {id:text(r.collision_id),xy,day,severity:dead?'fatal':'injury'}}));}
-export function parseStudy(raw){
- if(raw?.schema!=='riski-nyc/1'||!Object.hasOwn(areas,raw.area)||!years.includes(raw.year)||typeof raw.retrieved!=='string'||!Number.isFinite(Date.parse(raw.retrieved)))throw Error('study metadata');
- const crs=raw.roads?.crs?.properties?.name;
- if(raw.roads?.crs&&!['EPSG:4326','urn:ogc:def:crs:OGC:1.3:CRS84','urn:ogc:def:crs:EPSG::4326'].includes(crs))throw Error('expected WGS84 longitude,latitude');
- if(typeof raw.crashes==='string'){
-  const keys=raw.crashes.replace(/^\uFEFF/,'').split(/\r?\n/,1)[0].split(',').map(k=>k.replace(/^"|"$/g,''));
-  if(!['collision_id','longitude','latitude','crash_date','number_of_cyclist_killed','number_of_cyclist_injured'].every(k=>keys.includes(k)))throw Error('missing collision CSV header');
- }
- const network=roads(raw.roads),[w,s,e,n]=areas[raw.area].box;
- let vertices=0;
- for(const r of network){
-  let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
-  for(const l of r.lines)for(const [x,y] of l){vertices++;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
-  if(x1<w||x0>e||y1<s||y0>n)throw Error('road outside study window');
- }
- const observations=events(raw.crashes,raw.area,raw.year);
- if(vertices>100000||vertices*observations.length>15000000)throw Error('extract too large for interactive matching');
- const metadata=sources(raw.area,raw.year,raw.retrieved);
- if(raw.timestampKind)for(const record of metadata){record.retrieved='unverified';record.imported=raw.retrieved;record.queryRole='reference query, not verified import origin'}
- return {network,observations,sources:metadata,raw};
-}
-export async function loadStudy(area,year,signal,request=fetch){const [network,crashes]=await Promise.all(queries(area,year).map(async url=>{const r=await request(url,{signal,credentials:'omit'});if(!r.ok)throw Error(`NYC HTTP ${r.status}`);return r.json()}));return parseStudy({schema:'riski-nyc/1',area,year,retrieved:new Date().toISOString(),roads:network,crashes});}
+export async function decode(bytes,spec){if(bytes.byteLength!==spec[1])throw Error('size');const header=new TextEncoder().encode(`blob ${bytes.byteLength}\0`),raw=new Uint8Array(header.length+bytes.byteLength);raw.set(header);raw.set(new Uint8Array(bytes),header.length);const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-1',raw)),n=>n.toString(16).padStart(2,'0')).join('');if(digest!==spec[2])throw Error('revision');return JSON.parse(new TextDecoder().decode(bytes));}
+export async function loadStudy(local=null){const pair=await Promise.all(files.map(async spec=>{let bytes;if(local){const file=local.find(f=>f.size===spec[1]);if(!file)throw Error('edition');bytes=await file.arrayBuffer()}else{const r=await fetch(base+spec[0],{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(30000)});if(!r.ok)throw Error('HTTP '+r.status);bytes=await r.arrayBuffer()}return decode(bytes,spec)}));return study(...pair)}
