@@ -21,8 +21,6 @@ content:
           - { name: nav, type: string }
           - { name: language, type: string }
           - { name: menu, type: string }
-          - { name: preview, type: string }
-          - { name: close, type: string }
           - { name: loading, type: string }
           - { name: failed, type: string }
           - { name: controls, type: string }
@@ -34,7 +32,26 @@ content:
         fields:
           - name: home
             type: object
-            fields: &page
+            fields:
+              - { name: label, type: string }
+              - { name: intro, type: text }
+              - &sections
+                name: sections
+                type: object
+                list: true
+                fields:
+                  - { name: id, type: string, description: Stable section anchor }
+                  - { name: type, type: select, options: { values: [intro, feature, essay, closing] } }
+                  - { name: preview, type: string, description: 'Homepage only: plant or route' }
+                  - { name: label, type: string }
+                  - { name: title, type: string }
+                  - { name: text, type: text }
+                  - { name: caption, type: string }
+                  - { name: action, type: string }
+                  - { name: href, type: string }
+          - name: vision
+            type: object
+            fields: &inner
               - { name: label, type: string }
               - { name: title, type: string }
               - { name: intro, type: text }
@@ -42,25 +59,8 @@ content:
               - { name: alt, type: string }
               - { name: action, type: string }
               - { name: href, type: string }
-              - name: sections
-                type: object
-                list: true
-                fields:
-                  - { name: id, type: string, description: Stable section anchor }
-                  - name: type
-                    type: select
-                    options: { values: [intro, feature, essay, closing] }
-                  - { name: label, type: string }
-                  - { name: title, type: string }
-                  - { name: text, type: text }
-                  - { name: image, type: image }
-                  - { name: alt, type: string }
-                  - { name: caption, type: string }
-                  - { name: action, type: string }
-                  - { name: href, type: string }
-                  - { name: preview, type: string, description: Use plant for the on-demand laboratory model; leave blank otherwise. }
-          - { name: technology, type: object, fields: *page }
-          - { name: about, type: object, fields: *page }
+              - *sections
+          - { name: about, type: object, fields: *inner }
   - name: portfolio-en
     label: Portfolio · English
     type: file
