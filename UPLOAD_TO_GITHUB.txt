@@ -1,1 +1,0 @@
-Upload every file and folder in this directory to the repository root. Replace matching files. Commit directly to main: Release RISK-i Full v8.2 Complete. Clear site data after deployment.
