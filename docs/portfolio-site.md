@@ -1,22 +1,15 @@
-# Editing the public portfolio
+# Portfolio and Vision
 
-`index.html` and `platform.html` share the home edition; `technology.html` and `about.html` use the same section renderer. `?lang=de|en` preserves the edition into the workspaces. `?classic=1` remains a compatibility link. No build, CMS login or remote image service is needed to serve the site over HTTP.
+The public navigation links directly to PlantLife (`engineering.html`), Mobility (`mobility.html#journey`), Vision (`vision.html`) and About (`about.html`). The wordmark links to `index.html`. The homepage **is** the portfolio. `platform.html` is its compatibility alias; `technology.html` preserves language, other parameters and maps old technology bookmarks onto the Vision narrative.
 
-## Copy and images
+## Editing
 
-The complete German and English copy lives in `content/portfolio/de.json` and `en.json`. Change the corresponding page or ordered `sections` array. Use the same stable IDs in both languages; `#applications` is a public bookmark. Edit `navigation` for link labels, and `ui` for accessibility text and the footer. For images, upload a local, rights-cleared WebP/JPEG/SVG to `assets/portfolio`, then set the relative `image` path, descriptive `alt` and visible `caption` in each edition. Replacing the default hero does not require touching the renderer. The `preview: plant` option loads only the approved public project and renderer on demand; omit it for stills. Moving sections changes their alternating layout automatically. `.pages.yml` exposes two editable content files; connecting a hosted CMS and granting repository access remain owner actions. Hosted CMS saving has not been tested.
+`content/portfolio/de.json` and `en.json` contain independent editions with identical page and section identities. Keep the two product preview keys `plant` and `route`. Their presentation order is shared code in `src/portfolio/architecture.mjs`, not a decision made separately by each translator. The Vision stages are `represent`, `understand`, `predict`, `decide`. Keep the distinction between observed demo capabilities, ongoing model/scenario work and future predictive ambitions. About describes the independent project. `.pages.yml` exposes both editions; there is no CMS runtime requirement.
 
-## Media register
+## Media
 
-| File / source | Description and alt-text intent | Generation / rights status | Placement |
-|---|---|---|---|
-| `assets/portfolio/span.svg` | Close view of a row of steel bridge cable anchorages in low light | Original ray-traced infrastructure detail: cylindrical sockets, collars, bolts, environmental reflections and cast shadows, rendered with NumPy/Pillow. Local self-contained WebP in SVG. No photographic inputs, borrowed textures, real-site attribution or third-party artwork. | Main and inner-page heroes |
-| `assets/portfolio/journey.svg` | A–B trip in three road environments | Original schematic based on the fictional campus example; not OSM geometry or imagery. | Mobility and exposure sections |
-| `assets/portfolio/cell.svg` | Illustrative stack labeled EN0401 | Original editorial illustration, not manufacturer CAD, a screenshot or a verified equipment shape. The identifier refers to the laboratory fuel cell. | PlantLife and connections sections |
-| Live lab preview, `src/portfolio/twin.mjs` | Actual rendered laboratory model, with orbit and fit | Existing project code, curated `data/plantlife/lab-public.json` only. No raw thesis sheets distributed. | On demand in PlantLife sections |
+Home: real public PlantLife geometry or a still derived from that mesh, then the Mobility map renderer, initially with the explicitly fictional campus journey. No change to either engineering model. Vision and About: `assets/portfolio/span.svg` is an original ray-traced steel anchorage study, not external photography. Other retained editorial illustrations are not homepage product previews.
 
-Translated alt text is in both editions. ASML homepage and Technology informed the short opening, section rhythm and links from explanations to examples; no ASML artwork, copy or brand assets are used. The existing project wordmark, warm paper tones and terracotta accent stay in place.
+## Acceptance
 
-## Verification
-
-Run `node --test tests/portfolio/*.test.mjs tests/pages/entry.test.mjs tests/design/*.test.mjs` from a checkout. For browser review serve the root and run `python tests/portfolio/browser.py BASE_URL SCREENSHOT_DIR` with Playwright Chromium installed. Review screenshots rather than treating capture as approval. Public-provider availability and engineering calculations are outside this website change.
+From the repository root, `node --test tests/portfolio/*.test.mjs`. `python tests/portfolio/browser.py` serves the checkout on loopback, tests `/index.html?lang=de`, `/index.html?lang=en`, `/vision.html?lang=de`, `/vision.html?lang=en`, About and both linked applications, then writes desktop and mobile images outside source control (`portfolio-screens/`; do not commit generated screenshots for deployment). An existing server/output directory can also be supplied. A passing content-contract test does not establish that the published English page has rendered in the right order.
