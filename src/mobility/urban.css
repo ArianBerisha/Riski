@@ -1,1 +1,38 @@
-#perspectives{display:flex;flex-wrap:wrap;gap:.4rem;border-bottom:1px solid var(--rule)}#perspectives a{padding:.75rem;color:var(--ink-secondary);text-decoration:none}#perspectives [aria-current=true]{font-weight:650;color:var(--ink);box-shadow:inset 0 -3px var(--brand)}#orientation{max-width:65ch}#urban-controls{display:block}#urban .tools{display:flex;gap:.65rem;flex-wrap:wrap;margin-block:1rem}#urban svg{display:block;width:100%;max-height:62vh;background:var(--inset);border:1px solid var(--rule)}#urban svg path{fill:none;stroke:#71807d;stroke-width:2;cursor:pointer}#urban svg path.marked{stroke:#98652e}#urban svg path.chosen{stroke:#a63122;stroke-width:5}#urban svg circle{fill:#342452;stroke:white;pointer-events:none}#urban #urban-result button{margin:.5rem .5rem .5rem 0}#urban label{max-width:100%}#urban dl{display:grid;grid-template-columns:max-content auto;gap:.4rem 1rem}#urban dd{margin:0;font:inherit;font-weight:bold}#urban input[type=number]{max-width:8rem}#urban p{max-width:70ch}@media print{header,#perspectives,#mobility #tabs,#urban button,#urban input{display:none!important}}
+/* Mobility workbench: a perspective switch above task navigation; study scope beside evidence. */
+#mobility #perspectives { display:inline-flex; flex-wrap:wrap; gap:var(--step-1); padding:var(--step-1); background:var(--inset); border-radius:var(--r); }
+#perspectives a, #mobility #tabs a { display:inline-flex; align-items:center; min-height:var(--target); padding:0 var(--step-3); color:var(--ink-secondary); text-decoration:none; }
+#perspectives [aria-current=true] { background:var(--paper); color:var(--ink); font-weight:600; box-shadow:inset 0 0 0 1px var(--rule); }
+#mobility #orientation { margin:var(--step-3) 0; color:var(--ink-secondary); max-width:66ch; }
+#mobility #tabs { display:flex; flex-wrap:wrap; border-bottom:1px solid var(--rule); margin-bottom:var(--step-4); }
+#mobility :is(a,button,summary,input,select):focus-visible { outline:2px solid var(--focus-ink); outline-offset:2px; }
+#mobility :is(#perspectives,#tabs) a:hover { color:var(--ink); text-decoration:underline; }
+#mobility #urban { display:grid; grid-template-columns:minmax(14rem,1fr) minmax(0,2.4fr); gap:var(--step-8); align-items:start; }
+#urban #urban-controls { display:grid; gap:var(--step-3); margin:0; align-items:start; padding-inline-end:var(--step-4); border-inline-end:1px solid var(--rule); }
+#urban #urban-result { min-width:0; }
+#urban :is(h2,h3,p) { overflow-wrap:anywhere; }
+#urban h2,#urban-controls p { margin:0; }
+#urban p { max-width:66ch; }
+#urban .study-fields,#urban label { display:grid; gap:var(--step-1); min-width:0; }
+#urban .study-fields { gap:var(--step-3); }
+#urban select,#urban input { min-width:0; max-width:100%; box-sizing:border-box; }
+#urban details label { margin-top:var(--step-3); }
+#urban figure { margin:var(--step-4) 0; }
+#urban svg { display:block; width:100%; max-height:60vh; background:var(--inset); }
+#urban svg path { fill:none; stroke:var(--ink-secondary); stroke-width:1.5; cursor:pointer; }
+#urban svg path.marked { stroke:var(--status-warning); stroke-width:2.5; }
+#urban svg path.chosen { stroke:var(--brand); stroke-width:5; }
+#urban svg path:hover { stroke:var(--ink); }
+#urban svg circle { fill:var(--ink); stroke:var(--paper); pointer-events:none; }
+#urban figcaption,#urban .layer-controls,#urban .report-actions { display:flex; gap:var(--step-3); align-items:center; flex-wrap:wrap; }
+#urban figcaption { margin-top:var(--step-2); color:var(--ink-secondary); font-size:.875rem; }
+#urban figcaption span::before { content:''; display:inline-block; width:1.3em; margin-inline-end:.4em; vertical-align:middle; border-top:3px solid var(--status-warning); }
+#urban figcaption .chosen::before { border-color:var(--brand); border-width:5px; }
+#urban figcaption .points::before { width:.5em; height:.5em; border:0; border-radius:50%; background:var(--ink); }
+#urban .layer-controls label { display:flex; align-items:center; flex-direction:row-reverse; gap:var(--step-2); min-height:var(--target); }
+#urban .report-actions { padding-top:var(--step-4); margin-top:var(--step-4); border-top:1px solid var(--rule); }
+#urban dl { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:var(--step-2) var(--step-4); max-width:32rem; }
+#urban dd { margin:0; font-variant-numeric:tabular-nums; }
+#urban .scenario-row { display:flex; flex-wrap:wrap; align-items:end; gap:var(--step-4); padding-block:var(--step-3); border-top:1px solid var(--rule); }
+#urban .scenario-row input { max-width:8rem; }
+@media (max-width:48rem) { #mobility #urban { grid-template-columns:minmax(0,1fr); gap:var(--step-4); } #urban #urban-controls { border-inline-end:0; padding:0 0 var(--step-4); border-bottom:1px solid var(--rule); } #urban .study-fields { grid-template-columns:repeat(2,minmax(0,1fr)); } #urban .study-fields label:last-child { grid-column:1/-1; } }
+@media print { header,#perspectives,#mobility #tabs,#urban .layer-controls,#urban .report-actions,#urban button,#urban input[type=file] { display:none!important; } #mobility #urban { display:block; } }
