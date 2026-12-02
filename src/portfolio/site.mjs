@@ -1,10 +1,20 @@
-import {language} from '../platform/preferences.mjs';
-import {localized,portfolioSections} from './architecture.mjs';
-import {identity,mark,navigation,languageLink,mediaImage,favicon} from '../platform/identity.mjs';
-const url=new URL(location.href);let store;try{store=sessionStorage}catch{}const lang=language(url.search,store);document.documentElement.lang=lang;
-const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};function link(text,path,cls){const a=el('a',text,cls);a.href=localized(path,url,lang);return a}
-function shell(cfg){const {ui}=cfg.edition,header=el('header'),bar=el('div',null,'bar'),nav=navigation(cfg),btn=el('button',ui.menu,'menu'),sw=languageLink(cfg);sw.className='language';nav.id='site-nav';btn.setAttribute('aria-controls',nav.id);function menu(v){header.dataset.open=String(v);btn.setAttribute('aria-expanded',String(v))}menu(false);btn.onclick=()=>menu(header.dataset.open!=='true');nav.onclick=()=>menu(false);header.onkeydown=e=>{if(e.key==='Escape'&&header.dataset.open==='true'){menu(false);btn.focus()}};bar.append(mark(cfg),btn,nav,sw);header.append(bar);function update(){header.classList.toggle('solid',scrollY>35)}update();addEventListener('scroll',update,{passive:true});return header}
-function editorial(main,p,cfg){const hero=el('section',null,'hero'),copy=el('div',null,'hero-copy'),record=cfg.media[p.media];if(record?.path){const img=mediaImage(record,lang);img.fetchPriority='high';hero.append(img)}copy.append(el('h1',p.title),el('p',p.intro),link(p.action,p.href,'cta'));if(record?.caption?.[lang])copy.append(el('small',record.caption[lang]));hero.append(copy);main.append(hero);for(const s of p.sections){const section=el('section',null,'story '+s.type),prose=el('div',null,'prose');section.id=s.id;if(s.label)prose.append(el('small',s.label));prose.append(el('h2',s.title),el('p',s.text));if(s.action)prose.append(link(s.action,s.href,'action'));section.append(prose);main.append(section)}}
-async function render(){const cfg=await identity(lang),{pages,ui}=cfg.edition,key=document.body.dataset.page,p=pages[key];document.title=`${p.label} · RISKⁱ`;let meta=document.querySelector('meta[name=description]');if(!meta){meta=el('meta');meta.name='description';document.head.append(meta)}meta.content=p.intro;favicon(cfg);const header=shell(cfg),skip=el('a',ui.skip,'skip'),main=el('main');skip.href='#main';main.id='main';main.tabIndex=-1;const footer=el('footer'),foot=el('div',null,'bar');foot.append(mark(cfg),el('span',ui.footer),link(ui.repo,ui.repoUrl));footer.append(foot);document.body.replaceChildren(skip,header,main,footer);
- if(key==='home'){const {productHome}=await import('./home.mjs');productHome(main,portfolioSections(p.sections),{el,link,lang,ui,media:cfg.media,intro:p.intro})}else editorial(main,p,cfg);const fragment=key==='home'&&url.hash==='#plant'?'applications':url.hash.slice(1);if(key==='home'&&fragment==='technology'){location.replace(localized('vision.html',url,lang));return}if(fragment)document.getElementById(fragment)?.scrollIntoView()}
+import {language,localized} from '../platform/preferences.mjs';
+import {identity,mark,navigation,languageLink} from '../platform/identity.mjs';
+import {portfolioSections} from './architecture.mjs';
+import {productHome} from './home.mjs';
+const url=new URL(location.href);let store;try{store=sessionStorage}catch{}
+const lang=language(url.search,store);document.documentElement.lang=lang;
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
+function link(text,path,cls){const a=el('a',text,cls);a.href=localized(path,url,lang);return a}
+function shell(cfg){const {ui}=cfg.edition,header=el('header'),bar=el('div',null,'bar'),nav=navigation(cfg),btn=el('button',ui.menu,'menu'),sw=languageLink(cfg);sw.className='language';nav.id='site-nav';btn.setAttribute('aria-controls',nav.id);function menu(v){header.dataset.open=String(v);btn.setAttribute('aria-expanded',String(v))}menu(false);btn.onclick=()=>menu(header.dataset.open!=='true');nav.onclick=()=>menu(false);header.onkeydown=e=>{if(e.key==='Escape'&&header.dataset.open==='true'){menu(false);btn.focus()}};bar.append(mark(cfg),btn,nav,sw);header.append(bar);return header}
+async function render(){
+ const cfg=await identity(lang),{pages:{home},ui}=cfg.edition;
+ document.title=home.label+' · RISKⁱ';const meta=el('meta');meta.name='description';meta.content=home.intro;document.head.append(meta);
+ const header=shell(cfg),skip=el('a',ui.skip,'skip'),main=el('main');skip.href='#main';main.id='main';main.tabIndex=-1;
+ const footer=el('footer'),foot=el('div',null,'bar');foot.append(mark(cfg),el('span',ui.footer),link(ui.repo,ui.repoUrl));footer.append(foot);
+ document.body.replaceChildren(skip,header,main,footer);
+ productHome(main,portfolioSections(home.sections),{el,link,lang,ui,media:cfg.media,intro:home.intro});
+ const fragment=['#plant','#technology'].includes(url.hash)?'applications':url.hash.slice(1);
+ if(fragment)document.getElementById(fragment)?.scrollIntoView();
+}
 if(url.searchParams.get('classic')==='1')location.replace(localized('classic.html'+url.hash,url,lang));else render().catch(err=>{console.error(err);document.querySelector('main').append(el('p',lang==='en'?'Portfolio could not be loaded.':'Portfolio konnte nicht geladen werden.'))});

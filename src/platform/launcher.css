@@ -1,9 +1,0 @@
-.workspace main.launcher{max-width:62rem;padding-block:clamp(3rem,12vh,9rem)}
-.launcher .lead{position:relative;border-block-start:1px solid var(--rule);padding:var(--step-6) 0 clamp(3rem,8vw,6rem)}
-.launcher .lead::before{content:'';position:absolute;inset-block-start:-2px;inset-inline-start:0;width:3rem;height:3px;background:var(--brand)}
-.workspace .launcher h1{font-size:clamp(2.6rem,7.3vw,5.75rem);letter-spacing:-.065em;line-height:1.02;margin:0 0 var(--step-3)}
-.workspace .launcher a{color:var(--ink);text-decoration:none}.launcher a:hover,.launcher a:focus-visible{color:var(--focus-ink);text-decoration:underline;text-underline-offset:.16em}
-.launcher small,.workspace .launcher h2{color:var(--ink-secondary);font:550 var(--label-size)/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase}.workspace .launcher h2{margin:0 0 var(--step-3)}
-.launcher ul{list-style:none;padding:0;margin:0}.launcher li{border-top:1px solid var(--rule)}.launcher li:last-child{border-bottom:1px solid var(--rule)}
-.launcher li a{display:flex;align-items:center;justify-content:space-between;padding:var(--step-4) var(--step-2) var(--step-4) 0;font-size:clamp(1.25rem,3vw,1.9rem);font-weight:500;letter-spacing:-.035em}
-.launcher li a::after{content:'';width:.40em;height:.40em;border-block-start:1.5px solid var(--ink-secondary);border-inline-end:1.5px solid var(--ink-secondary);transform:rotate(45deg)}.launcher li a:hover::after{border-color:var(--brand)}

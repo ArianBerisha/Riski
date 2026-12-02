@@ -1,34 +1,16 @@
-# Develop and verify RISKⁱ
+# Development and acceptance
 
-Run commands from the repository root. Serve native ES modules over HTTP; double-clicking HTML does not reproduce fetch, module or storage behaviour. No frontend package installation or compilation is required.
-
-```sh
-python -m http.server 8783 --bind 127.0.0.1
-```
-
-Open <http://127.0.0.1:8783/index.html?lang=en>. Change `lang=en` to `lang=de`. The static server cannot train models. For that, use Python 3.12 and Node 24, create a virtual environment, install `industrial/requirements.txt`, then run `python -m industrial.service`. Open <http://127.0.0.1:8765/industrial.html?lang=en> **on the service origin**, not on the static server. See [the lab guide](INDUSTRIAL_INTELLIGENCE.md) for registry storage, rollback, inference abstention and the optional local model.
-
-## Checks (from a complete Git checkout)
+Serve the repository over loopback HTTP as described in the README. No training environment is needed. Application URLs and asset paths must work below `/Riski/`, not just at an origin root.
 
 ```sh
 python tools/audit_portfolio.py
+node tests/ap1/reference.mjs
 node --test tests/*/*.test.mjs
-python -m pip install -r industrial/requirements-test.txt
-python -m unittest discover -s tests/intelligence-lab -v
-node tests/intelligence-lab/journey.mjs
+python -m unittest discover -s tests/pages -v
+python scripts/public_site.py /tmp/riski-preview/Riski
+python -m http.server 8783 --bind 127.0.0.1 --directory /tmp/riski-preview
 ```
 
-The audit checks tracked module imports, root HTML links, media paths and navigation. The Node command uses a POSIX shell glob. The root `tests/validate*.py` scripts include historical release assertions; interpret them against their original release, not as evidence of a current browser pass. Keep reference fixtures when changing entry points.
+Use a new staging directory. From a separate shell with Chromium and Playwright installed, run `python tests/portfolio/browser.py http://127.0.0.1:8783/Riski /tmp/riski-captures`. Verify desktop/mobile, both languages, actual equipment picking and P&ID selection, Journey input through saved history, and offline reload with workers enabled. Do not equate unit tests or fixture staging with these checks. Historical `validate_v*.py` checks belong to the releases they name.
 
-## Browser and artifact acceptance
-
-```sh
-python -m pip install playwright
-python -m playwright install chromium
-python tests/portfolio/browser.py
-python tests/intelligence-lab/browser_lab.py --screenshots /tmp/riski-lab-captures
-```
-
-The portfolio runner starts a temporary server and exercises both languages at 1440×900 and 390×844; the lab runner needs port 8765 free. Inspect screenshots, PlantLife asset selection and diagrams, Mobility record persistence and export, and the absence of local training on Pages. A browser pass is not validation of a scientific prediction.
-
-For an existing Pages artifact use `python tools/check_pages_artifact.py PATH_TO_ARTIFACT --checkout PATH_TO_MATCHING_CHECKOUT`. This checks selected paths and hashes, not the absence of nonpublic files. Review the upload directory independently. A passing PR does not authorize deployment.
+Verify a Pages tar or downloaded artifact ZIP with `python tools/check_pages_artifact.py ARTIFACT --checkout CHECKOUT`. Do not deploy the source checkout. The upload step in `.github/workflows/static.yml` still uses `.`. A repository-scoped GitHub credential with **Contents: write and Workflows: write** is needed to change workflow YAML; Pages runtime permissions do not authorize that edit. No deployment is needed to test an artifact.

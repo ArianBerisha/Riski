@@ -1,8 +1,19 @@
-// Shared, local content and media; editorial and application layouts keep distinct behaviour.
-import {localized} from '../portfolio/architecture.mjs';
-const root=new URL('../../',import.meta.url),cache=new Map();
-function json(path){if(!cache.has(path))cache.set(path,fetch(new URL(path,root)).then(r=>{if(!r.ok)throw Error(path);return r.json()}).catch(e=>{cache.delete(path);throw e}));return cache.get(path)}
-export async function identity(lang){const page=document.body.dataset.page;if(page&&!document.querySelector('link[data-brand-layout]')){const sheet=document.createElement('link');sheet.rel='stylesheet';sheet.setAttribute('data-brand-layout','');sheet.href=new URL(page==='home'?'src/portfolio/brand-layout.css':'src/platform/brand.css',root).href;document.head.append(sheet)}const [edition,media]=await Promise.all([json(`content/portfolio/${lang}.json`),json('content/media.json')]);return {edition,media,lang}}
+import {localized} from './preferences.mjs';
+const root = new URL('../../', import.meta.url);
+const cache = new Map();
+function json(path) {
+  if (!cache.has(path)) {
+    cache.set(path, fetch(new URL(path, root)).then(response => {
+      if (!response.ok) throw Error(path);
+      return response.json();
+    }).catch(error => { cache.delete(path); throw error; }));
+  }
+  return cache.get(path);
+}
+export async function identity(lang) {
+  const [edition, media] = await Promise.all([json(`content/portfolio/${lang}.json`), json('content/media.json')]);
+  return {edition, media, lang};
+}
 export function asset(path){if(typeof path!=='string'||!/^assets\/[\w./ -]+$/.test(path)||path.split('/').includes('..'))throw Error('Use a repository-relative assets/ path');return new URL(path,root).href}
 export function mediaImage(record,lang){const img=document.createElement('img');img.src=asset(record.path);img.alt=record.alt?.[lang]??'';img.style.objectPosition=record.position||'50% 50%';return img}
 export function mark({lang}){
