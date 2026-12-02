@@ -7,17 +7,17 @@
 .workspace>header nav a[aria-current=page]{color:var(--ink);text-decoration:none;box-shadow:inset 0 -2px var(--brand)}
 .workspace main{padding-inline:var(--gutter)}.workspace main>h1{font-size:clamp(1.75rem,3.8vw,3rem);letter-spacing:-.042em;line-height:1.08}
 .workspace :is(button,input,select){min-height:var(--target);font-variant-numeric:tabular-nums}
-.workspace :is(button,select){transition:background-color var(--motion-feedback) var(--ease),border-color var(--motion-feedback) var(--ease)}
+.workspace :is(button,select){transition:background-color var(--motion-feedback) var(--ease),border-color:var(--motion-feedback) var(--ease)}
 .workspace :is(button[aria-pressed=true],button[aria-selected=true]){background:var(--selection-wash);color:var(--focus-ink);border-color:var(--brand);box-shadow:inset 0 -2px var(--brand)}
 .workspace :is(button[aria-pressed=true],button[aria-selected=true]):hover{background:var(--selection-wash);color:var(--ink)}
 .workspace :is(a,button,input,select,summary,[tabindex]):focus-visible{outline:2px solid var(--focus-ink);outline-offset:3px}
-.workspace .forecast{width:100%;max-height:21rem;background:var(--paper);border:1px solid var(--rule)}
-.workspace .forecast text{font:12px var(--mono);fill:var(--ink);stroke:none}.workspace code{overflow-wrap:anywhere}
+.workspace .forecast{width:100%;max-height:21rem;background:var(--paper);border:1px solid var(--rule);margin-block:var(--step-4)}
+.workspace .forecast text{font:12px var(--mono);fill:var(--ink)}.workspace code{overflow-wrap:anywhere}
 .workspace .metric-strip{display:flex;flex-wrap:wrap;border-block:1px solid var(--rule);margin:var(--step-4) 0 var(--step-6)}
 .workspace .metric-display{flex:1 1 11rem;margin:0;padding:var(--step-4) var(--step-4) var(--step-4) 0}
 .workspace .metric-display dt{font-size:.875rem;color:var(--ink-secondary)}
 .workspace .metric-display dd{display:flex;align-items:baseline;gap:var(--step-2);margin:0;white-space:nowrap}
-.workspace .metric-display strong{font:600 clamp(1.7rem,2.5vw,2.7rem)/1.25 var(--sans);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.workspace .metric-display strong{font:600 clamp(1.7rem,3vw,2.7rem)/1.25 var(--sans);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
 .workspace .metric-display:first-child strong{color:var(--ink)}.workspace .metric-display small{display:block;margin-top:var(--step-1);font:.8rem/1.45 var(--sans);color:var(--ink-secondary)}
 .workspace .metric-unit{font-size:.9rem;color:var(--ink-secondary)}
 .workspace :is(td,.forecast text,.stat,#summary,#breakdown,#parts button){font-family:var(--mono);font-variant-numeric:tabular-nums}
