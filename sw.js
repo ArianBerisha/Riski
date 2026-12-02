@@ -1,10 +1,37 @@
-// Cache public runtime dependencies, not obsolete launchers' old application graphs.
-const base=self.registration.scope,prefix='riski-platform:'+base+':',version=prefix+'editable-media-2';
-const files=['./','index.html','platform.html','vision.html','about.html','technology.html','plantlife.html','engineering.html','mobility.html','classic.html','suite.html','routes.html','industrial.html','design-tokens.css','platform.css','manifest.webmanifest','data/registry.json','data/parameters.json','data/browser_registry.json','data/plantlife/lab-public.json','docs/Personal_Quantitative_Risk_Assessment_PQRA.pdf','content/media.json','content/portfolio/de.json','content/portfolio/en.json','content/portfolio/map.de.json','content/portfolio/map.en.json'];
-function group(dir,names){files.push(...names.split(' ').map(n=>dir+'/'+n))}
-group('src/platform','preferences.mjs ui.mjs identity.mjs brand.css experience.css intelligence.css metrics.mjs');group('src/portfolio','site.css site.mjs home.css home.mjs brand-layout.css architecture.mjs twin.mjs lab-still.mjs route-preview.mjs');
-group('src/mobility','model.mjs workspaces.mjs workspaces.css records.mjs timeline.mjs history-chart.mjs compat.mjs journey.css journey.mjs journey-view.mjs car-view.mjs');group('src/classic','assessment.mjs evidence.mjs reviewed.mjs trajectory.mjs plot.mjs result.mjs');group('src/routes','map-view.mjs providers.mjs osm.mjs viewport.mjs inspect.mjs composition.mjs intelligence.mjs analysis.mjs');group('src/prediction','series.mjs chart.mjs');group('src/plantlife','facility.css');group('src/plantlife/route-b','public-model.mjs entry.mjs evidence.mjs lab-state.mjs lab-geometry.mjs lab-scene.mjs lab-view.mjs lab-revision.mjs lab-routes.mjs lab-analysis.mjs lab-sheet-view.mjs lab-sheet-assets.mjs lab-schematic.mjs lab-condition.mjs lab-condition-view.mjs lab-stations.mjs lab-auxiliaries.mjs industrial-layout.mjs industrial-mesh.mjs drawing-layout.mjs render-math.mjs gpu.mjs shading.mjs orbit.mjs project.css service.css twin.css solver.mjs lifecycle.mjs paths.mjs network.mjs');group('src/intelligence','context.mjs lab.css client.mjs lab.mjs assistant.mjs session.mjs findings.mjs registry-view.mjs twin-panel.mjs');
-const urls=new Set(files.map(p=>new URL(p,base).href)),assets=new URL('assets/',base).href;
-self.addEventListener('install',e=>e.waitUntil((async()=>{const cache=await caches.open(version);await cache.addAll([...urls]);const manifest=await (await cache.match(new URL('content/media.json',base).href)).json();const media=[...new Set(Object.values(manifest).filter(m=>m.path).map(m=>new URL(m.path,base).href))];if(media.some(u=>!u.startsWith(assets)))throw Error('Nonlocal media');await cache.addAll(media)})()));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==version&&k.startsWith(prefix)).map(k=>caches.delete(k))))));
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url);u.search='';u.hash='';if(!urls.has(u.href)&&!u.href.startsWith(assets))return;e.respondWith(fetch(e.request).catch(async()=>await (await caches.open(version)).match(u.href)||Response.error()))});
+// Only static files are stored. Never cache API responses or local operating data.
+const base = self.registration.scope;
+const prefix = 'riski-platform:' + base + ':';
+const version = prefix + 'runtime-inventory-1';
+self.addEventListener('install', event => event.waitUntil((async () => {
+  const load = async path => {
+    const response = await fetch(new URL(path, base), {cache:'reload'});
+    if (!response.ok) throw Error(path);
+    return response.json();
+  };
+  const [inventory, media] = await Promise.all(['src/platform/public-files.json', 'content/media.json'].map(load));
+  const urls = new Set([base]);
+  for (const [dir, names] of Object.entries(inventory)) {
+    for (const name of names) urls.add(new URL(`${dir}/${name}`, base).href);
+  }
+  const assets = new URL('assets/', base).href;
+  for (const item of Object.values(media)) if (item.path) {
+    const url = new URL(item.path, base).href;
+    if (!url.startsWith(assets)) throw Error('Nonlocal media');
+    urls.add(url);
+  }
+  if ([...urls].some(url=>!url.startsWith(base))) throw Error('Invalid public path');
+  await (await caches.open(version)).addAll([...urls].map(url => new Request(url, {cache:'reload'})));
+})()));
+self.addEventListener('activate', event => event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith(prefix) && k !== version).map(k => caches.delete(k))))));
+self.addEventListener('fetch', event => {
+  const {request} = event;
+  if (request.method !== 'GET' || !request.url.startsWith(base)) return;
+  const url = new URL(request.url);
+  if (url.pathname.includes('/api/')) return;
+  event.respondWith(fetch(request).catch(async error => {
+    url.search = ''; url.hash = '';
+    const cached = await caches.match(url.href, {cacheName:version});
+    if (cached) return cached;
+    throw error;
+  }));
+});
