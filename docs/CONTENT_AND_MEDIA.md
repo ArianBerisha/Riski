@@ -1,15 +1,5 @@
-# Content and media
+# Editing the homepage
 
-| Change | Edit |
-|---|---|
-| Navigation, portfolio copy, actions and page descriptions | `content/portfolio/de.json` and `content/portfolio/en.json` |
-| Route-preview controls | `content/portfolio/map.de.json` and `content/portfolio/map.en.json` |
-| Image path, crop, alt text and caption | `content/media.json` |
+Edit `content/portfolio/de.json` and `en.json` for navigation, product descriptions and actions. Keep the same section IDs and application destinations in both languages. Route-preview controls use `map.de.json` and `map.en.json` in the same directory.
 
-Place a cleared image under `assets/portfolio/`. Use a repository-relative `path` such as `assets/portfolio/lab-west.webp`, never an absolute URL. Set `alt.de` and `alt.en`, optional localized `caption` values and a horizontal/vertical `position` such as `50% 50%`. Staging and offline installation read these paths from the media registry.
-
-`homeHero` controls the background; an empty path uses a model-derived view. `plantPreview` is optional foreground imagery. `mobilityPreview` can replace the route preview with a still. `visionHero` and `aboutHero` are the inner-page slots. Static imagery is not interactive engineering evidence.
-
-Use matching stable section IDs in both language editions. Preserve existing anchor destinations when changing a heading. The PlantLife-style **RISKⁱ** mark is text with a superscript and dot, not an editorial image or favicon. Do not add a logo slot to the media registry.
-
-After editing run `node --test tests/portfolio/*.test.mjs` and review the changed pages in both languages on desktop and mobile.
+Edit `content/media.json` for the homepage background (`homeHero`), optional PlantLife foreground image (`plantPreview`) and Mobility image (`mobilityPreview`). An empty path keeps the model-derived or route preview. For a replacement, set a repository-relative `assets/` path, both alternative texts, optional captions and a focal position. The wordmark remains styled text. The staging script includes only declared images; do not add confidential drawings.
