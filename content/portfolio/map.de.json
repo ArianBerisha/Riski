@@ -1,1 +1,14 @@
-{"aria":"Streckenkarte · mit Pfeiltasten verschieben","privacy":"Für die Berlin-Route werden feste Beispielkoordinaten an OSRM und Overpass gesendet und Kartenkacheln von OpenStreetMap geladen.","load":"Berlin-Route laden","demo":"Werksnetz zeigen","loading":"Berlin-Route wird geladen …","unavailable":"Berlin-Route nicht verfügbar. Angezeigt bleibt das fiktive Werksnetz.","liveCaption":"Berlin · OSRM-Route. Straßenumgebung nur soweit belegt.","mode":"Pkw","urban":"Innerorts","rural":"Außerorts","motorway":"Autobahn","unknown":"Nicht eingeordnet","credit":"© OpenStreetMap-Mitwirkende"}
+
+{
+  "aria": "Route map · use arrow keys to pan",
+  "load": "Load Berlin route",
+  "demo": "Show fictional plant network",
+  "loading": "Loading Berlin route…",
+  "unavailable": "Berlin route unavailable. The fictional plant network remains visible.",
+  "mode": "Car",
+  "urban": "Urban",
+  "rural": "Rural",
+  "motorway": "Motorway",
+  "unknown": "Unclassified",
+  "credit": "© OpenStreetMap contributors"
+}
