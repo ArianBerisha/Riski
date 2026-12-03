@@ -1,18 +1,38 @@
 {
- 
-"homeHero": {
-  "path": "",
-  "alt": {
-    "de": "Räumliches Modell des Wasserstofflabors",
-    "en": "Spatial model of the hydrogen laboratory"
+  "homeHero": {
+    "path": "",
+    "alt": {
+      "de": "Räumliches Modell des Wasserstofflabors",
+      "en": "Spatial model of the hydrogen laboratory"
+    },
+    "position": "60% 48%",
+    "caption": {
+      "de": "Wasserstoff-Reallabor · Planungsmodell",
+      "en": "Hydrogen laboratory · planning model"
+    }
   },
-  "position": "60% 48%",
-  "caption": {
-    "de": "",
-    "en": ""
+  "plantPreview": {
+    "path": "",
+    "alt": {
+      "de": "Gesamtansicht des Labormodells",
+      "en": "Full laboratory model"
+    },
+    "position": "50% 50%",
+    "caption": {
+      "de": "",
+      "en": ""
+    }
+  },
+  "mobilityPreview": {
+    "path": "",
+    "alt": {
+      "de": "Abschnitte einer Beispielroute",
+      "en": "Road sections of a sample journey"
+    },
+    "position": "50% 50%",
+    "caption": {
+      "de": "Werkstor 1 → Terminal 4 · fiktives Werksnetz",
+      "en": "Werkstor 1 → Terminal 4 · fictional campus journey"
+    }
   }
-}
-,"position":"60% 48%","caption":{"de":"Wasserstoff-Reallabor · Planungsmodell","en":"Hydrogen laboratory · planning model"}},
- "plantPreview":{"path":"","alt":{"de":"Gesamtansicht des Labormodells","en":"Full laboratory model"},"position":"50% 50%","caption":{"de":"","en":""}},
- "mobilityPreview":{"path":"","alt":{"de":"Abschnitte einer Beispielroute","en":"Road sections of a sample journey"},"position":"50% 50%","caption":{"de":"Werkstor 1 → Terminal 4 · fiktives Werksnetz","en":"Werkstor 1 → Terminal 4 · fictional campus journey"}}
 }
