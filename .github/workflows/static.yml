@@ -1,11 +1,10 @@
-
-# Deploy the verified public website to GitHub Pages
-name: Deploy static content to Pages
+name: Deploy the verified public website to GitHub Pages
 
 on:
   # Deploy when changes are pushed to the default branch
   push:
-    branches: ["main"]
+    branches:
+      - main
 
   # Allow manual execution from the Actions tab
   workflow_dispatch:
@@ -18,7 +17,7 @@ permissions:
 
 # Prevent overlapping deployments
 concurrency:
-  group: "pages"
+  group: pages
   cancel-in-progress: false
 
 jobs:
@@ -31,21 +30,25 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Setup Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
 
       # Create and verify the public website
       - name: Stage and verify public files
+        shell: bash
         run: |
           python scripts/public_site.py "$RUNNER_TEMP/riski-site"
-          tar -cf "$RUNNER_TEMP/riski-site.tar" -C "$RUNNER_TEMP/riski-site" .
-          python tools/check_pages_artifact.py "$RUNNER_TEMP/riski-site.tar" --checkout "$GITHUB_WORKSPACE"
+          tar -cf "$RUNNER_TEMP/riski-site.tar" \
+            -C "$RUNNER_TEMP/riski-site" .
+          python tools/check_pages_artifact.py \
+            "$RUNNER_TEMP/riski-site.tar" \
+            --checkout "$GITHUB_WORKSPACE"
 
       # Upload only the verified public website
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v4
         with:
           path: ${{ runner.temp }}/riski-site
 
