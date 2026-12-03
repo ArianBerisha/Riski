@@ -1,228 +1,285 @@
-
 import { mediaImage } from '../platform/identity.mjs';
 
-export function productHome(main, sections, { el, link, lang, ui, media, intro }) {
-  const t = (de, en) => lang === 'en' ? en : de;
+export function productHome(
+  main,
+  sections,
+  { el, link, lang, ui, media, intro }
+) {
+  const translate = (de, en) => (lang === 'en' ? en : de);
 
-  for (const [i, s] of sections.entries()) {
-    const plant = s.preview === 'plant';
-    const map = s.preview === 'route';
+  for (const [index, sectionData] of sections.entries()) {
+    const isPlant = sectionData.preview === 'plant';
+    const isRoute = sectionData.preview === 'route';
 
-    const sec = el(
-      'section',
-      null,
-      plant ? 'lab-hero' : map ? 'product-route story' : 'concept story closing'
-    );
+    const sectionClass = isPlant
+      ? 'lab-hero'
+      : isRoute
+        ? 'product-route story'
+        : 'concept story closing';
 
-    sec.id = s.id;
-
+    const section = el('section', null, sectionClass);
     const copy = el('div', null, 'product-copy');
 
-    if (!i) {
+    section.id = sectionData.id;
+
+    if (index === 0) {
       copy.append(el('p', intro, 'portfolio-intro'));
     }
 
     copy.append(
-      el(i ? 'h2' : 'h1', s.title),
-      el('p', s.text)
+      el(index === 0 ? 'h1' : 'h2', sectionData.title),
+      el('p', sectionData.text)
     );
 
-    if (s.action) {
-      copy.append(link(s.action, s.href, plant ? 'cta' : 'action'));
+    if (sectionData.action) {
+      copy.append(
+        link(
+          sectionData.action,
+          sectionData.href,
+          isPlant ? 'cta' : 'action'
+        )
+      );
     }
 
-    sec.append(copy);
-    main.append(sec);
+    section.append(copy);
+    main.append(section);
 
-    if (!plant && !map) continue;
+    if (!isPlant && !isRoute) {
+      continue;
+    }
 
-    const record = plant ? media.plantPreview : media.mobilityPreview;
-    const fig = el('figure', null, 'product-figure');
+    const record = isPlant
+      ? media.plantPreview
+      : media.mobilityPreview;
+
+    const figure = el('figure', null, 'product-figure');
     const stage = el('div', null, 'product-stage');
-
-    // Nur die Mobility-Vorschau erhält eine Bildunterschrift.
-    // Die PlantLife-Vorschau wird ohne figcaption dargestellt.
-    const caption = map
-      ? el('figcaption', record.caption?.[lang] || '')
+    const captionText = record?.caption?.[lang] ?? '';
+    const caption = isRoute
+      ? el('figcaption', captionText)
       : null;
 
     const status = el('p', ui.loading, 'product-status');
-
     status.setAttribute('role', 'status');
 
-    fig.append(stage);
+    figure.append(stage);
 
     if (caption) {
-      fig.append(caption);
+      figure.append(caption);
     }
 
     stage.append(status);
-    sec.append(fig);
+    section.append(figure);
 
-    if (plant) {
-      const back = media.homeHero;
-      const hero = el('div', null, 'lab-background');
-      const controls = el('div', null, 'lab-controls');
-      const explore = el('button', ui.preview);
-
-      sec.prepend(hero);
-      fig.append(controls);
-      controls.append(explore);
-
-      let scene;
-      let dead = false;
-      let revision = 0;
-
-      const makeStill = async (host) => {
-        const canvas = el('canvas');
-
-        canvas.setAttribute('role', 'img');
-        canvas.setAttribute('aria-label', back.alt[lang]);
-
-        host.replaceChildren(canvas);
-
-        const { still } = await import('./twin.mjs');
-
-        if (!dead && canvas.isConnected) {
-          await still(canvas);
-        }
-      };
-
-      const poster = () => {
-        if (back.path) {
-          hero.replaceChildren(mediaImage(back, lang));
-          return Promise.resolve();
-        }
-
-        return makeStill(hero);
-      };
-
-      if (record.path) {
-        stage.prepend(mediaImage(record, lang));
-      }
-
-      const first = revision;
-
-      poster()
-        .then(() => {
-          if (first === revision) {
-            status.hidden = true;
-          }
-        })
-        .catch(() => {
-          if (first === revision) {
-            status.textContent = ui.failed;
-          }
-        });
-
-      explore.onclick = async () => {
-        if (scene) {
-          scene.focus([], 'full');
-          return;
-        }
-
-        const gen = ++revision;
-        const host = back.path || record.path ? stage : hero;
-        const canvas = el('canvas');
-
-        canvas.tabIndex = 0;
-        canvas.setAttribute('aria-label', ui.controls);
-
-        host.replaceChildren(canvas);
-        explore.disabled = true;
-
-        const fail = () => {
-          if (dead || gen !== revision) return;
-
-          revision++;
-          scene?.dispose();
-          scene = null;
-
-          host.replaceChildren();
-
-          if (host === hero) {
-            poster().catch(() => {});
-          } else if (record.path) {
-            host.append(mediaImage(record, lang));
-          }
-
-          explore.disabled = false;
-          explore.textContent = ui.preview;
-
-          fig.append(status);
-
-          status.hidden = false;
-          status.textContent = ui.failed;
-        };
-
-        try {
-          const { preview } = await import('./twin.mjs');
-
-          if (dead) return;
-
-          const next = await preview(canvas, fail);
-
-          if (dead || revision !== gen) {
-            next.dispose();
-            return;
-          }
-
-          scene = next;
-
-          status.hidden = true;
-          explore.disabled = false;
-          explore.className = 'fit-lab';
-          explore.textContent = ui.fit;
-
-          canvas.focus({ preventScroll: true });
-        } catch {
-          fail();
-        }
-      };
-
-      window.addEventListener('pagehide', (e) => {
-        if (!e.persisted) {
-          dead = true;
-          revision++;
-          scene?.dispose();
-        }
+    if (isPlant) {
+      initializePlantPreview({
+        section,
+        figure,
+        stage,
+        status,
+        record,
+        lang,
+        ui,
+        media,
+        el
       });
 
-    } else if (record.path) {
+      continue;
+    }
+
+    if (record?.path) {
       stage.replaceChildren(mediaImage(record, lang));
+      continue;
+    }
 
-    } else {
-      const draw = () => {
-        import('./route-preview.mjs')
-          .then((m) =>
-            m.routePreview(
-              stage,
-              caption,
-              record.caption?.[lang] || '',
-              t
-            )
-          )
-          .catch(() => {
-            status.hidden = false;
-            status.textContent = ui.mapError;
-          });
-      };
+    const drawRoute = async () => {
+      try {
+        const { routePreview } = await import('./route-preview.mjs');
 
-      if ('IntersectionObserver' in window) {
-        const obs = new IntersectionObserver(
-          (entries) => {
-            if (entries.some((entry) => entry.isIntersecting)) {
-              obs.disconnect();
-              draw();
-            }
-          },
-          { rootMargin: '80px' }
+        await routePreview(
+          stage,
+          caption,
+          captionText,
+          translate
         );
-
-        obs.observe(stage);
-      } else {
-        draw();
+      } catch {
+        status.hidden = false;
+        status.textContent = ui.mapError;
       }
+    };
+
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(
+        entries => {
+          if (entries.some(entry => entry.isIntersecting)) {
+            observer.disconnect();
+            void drawRoute();
+          }
+        },
+        { rootMargin: '80px' }
+      );
+
+      observer.observe(stage);
+    } else {
+      void drawRoute();
     }
   }
+}
+
+function initializePlantPreview({
+  section,
+  figure,
+  stage,
+  status,
+  record,
+  lang,
+  ui,
+  media,
+  el
+}) {
+  const background = media.homeHero;
+  const hero = el('div', null, 'lab-background');
+  const controls = el('div', null, 'lab-controls');
+  const exploreButton = el('button', ui.preview);
+
+  let scene = null;
+  let disposed = false;
+  let revision = 0;
+
+  section.prepend(hero);
+  figure.append(controls);
+  controls.append(exploreButton);
+
+  const makeStill = async host => {
+    const canvas = el('canvas');
+
+    canvas.setAttribute('role', 'img');
+    canvas.setAttribute(
+      'aria-label',
+      background?.alt?.[lang] ?? ''
+    );
+
+    host.replaceChildren(canvas);
+
+    const { still } = await import('./twin.mjs');
+
+    if (!disposed && canvas.isConnected) {
+      await still(canvas);
+    }
+  };
+
+  const showPoster = () => {
+    if (background?.path) {
+      hero.replaceChildren(mediaImage(background, lang));
+      return Promise.resolve();
+    }
+
+    return makeStill(hero);
+  };
+
+  const restorePreview = host => {
+    host.replaceChildren();
+
+    if (host === hero) {
+      void showPoster().catch(() => {});
+    } else if (record?.path) {
+      host.append(mediaImage(record, lang));
+    }
+  };
+
+  if (record?.path) {
+    stage.prepend(mediaImage(record, lang));
+  }
+
+  const initialRevision = revision;
+
+  void showPoster()
+    .then(() => {
+      if (initialRevision === revision) {
+        status.hidden = true;
+      }
+    })
+    .catch(() => {
+      if (initialRevision === revision) {
+        status.textContent = ui.failed;
+      }
+    });
+
+  exploreButton.addEventListener('click', async () => {
+    if (scene) {
+      scene.focus([], 'full');
+      return;
+    }
+
+    const currentRevision = ++revision;
+    const host = background?.path || record?.path
+      ? stage
+      : hero;
+
+    const canvas = el('canvas');
+
+    canvas.tabIndex = 0;
+    canvas.setAttribute('aria-label', ui.controls);
+
+    host.replaceChildren(canvas);
+    exploreButton.disabled = true;
+
+    const handleFailure = () => {
+      if (disposed || currentRevision !== revision) {
+        return;
+      }
+
+      revision += 1;
+      scene?.dispose();
+      scene = null;
+
+      restorePreview(host);
+
+      exploreButton.disabled = false;
+      exploreButton.className = '';
+      exploreButton.textContent = ui.preview;
+
+      figure.append(status);
+      status.hidden = false;
+      status.textContent = ui.failed;
+    };
+
+    try {
+      const { preview } = await import('./twin.mjs');
+
+      if (disposed) {
+        return;
+      }
+
+      const nextScene = await preview(canvas, handleFailure);
+
+      if (disposed || currentRevision !== revision) {
+        nextScene.dispose();
+        return;
+      }
+
+      scene = nextScene;
+      status.hidden = true;
+
+      exploreButton.disabled = false;
+      exploreButton.className = 'fit-lab';
+      exploreButton.textContent = ui.fit;
+
+      canvas.focus({ preventScroll: true });
+    } catch {
+      handleFailure();
+    }
+  });
+
+  window.addEventListener(
+    'pagehide',
+    event => {
+      if (!event.persisted) {
+        disposed = true;
+        revision += 1;
+        scene?.dispose();
+      }
+    },
+    { once: true }
+  );
 }
