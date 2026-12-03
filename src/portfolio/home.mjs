@@ -3,7 +3,17 @@ export function productHome(main,sections,{el,link,lang,ui,media,intro}){
  const t=(de,en)=>lang==='en'?en:de;
  for(const [i,s] of sections.entries()){
   const plant=s.preview==='plant',map=s.preview==='route';const sec=el('section',null,plant?'lab-hero':map?'product-route story':'concept story closing');sec.id=s.id;const copy=el('div',null,'product-copy');if(!i)copy.append(el('p',intro,'portfolio-intro'));copy.append(el(i?'h2':'h1',s.title),el('p',s.text));if(s.action)copy.append(link(s.action,s.href,plant?'cta':'action'));sec.append(copy);main.append(sec);if(!plant&&!map)continue;
-  const record=plant?media.plantPreview:media.mobilityPreview,fig=el('figure',null,'product-figure'),stage=el('div',null,'product-stage'),caption=el('figcaption',record.caption?.[lang]||(plant?media.homeHero.caption?.[lang]:'')),status=el('p',ui.loading,'product-status');status.setAttribute('role','status');fig.append(stage,caption);stage.append(status);sec.append(fig);
+  const record=plant?media.plantPreview:media.mobilityPreview,
+ fig=el('figure',null,'product-figure'),
+ stage=el('div',null,'product-stage'),
+ caption=map?el('figcaption',record.caption?.[lang]||''):null,
+ status=el('p',ui.loading,'product-status');
+
+status.setAttribute('role','status');
+fig.append(stage);
+if(caption)fig.append(caption);
+stage.append(status);
+sec.append(fig);
   if(plant){const back=media.homeHero,hero=el('div',null,'lab-background'),controls=el('div',null,'lab-controls'),explore=el('button',ui.preview);sec.prepend(hero);fig.append(controls);controls.append(explore);let scene,dead=false,revision=0;
    const makeStill=async(host)=>{const canvas=el('canvas');canvas.setAttribute('role','img');canvas.setAttribute('aria-label',back.alt[lang]);host.replaceChildren(canvas);const {still}=await import('./twin.mjs');if(!dead&&canvas.isConnected)await still(canvas)};
    const poster=()=>{if(back.path){hero.replaceChildren(mediaImage(back,lang));return Promise.resolve()}return makeStill(hero)};
