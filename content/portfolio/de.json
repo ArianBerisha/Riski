@@ -1,6 +1,61 @@
+
 {
- "navigation":[{"label":"PlantLife","href":"plantlife.html"},{"label":"Mobility","href":"mobility.html#journey"}],
- "ui":{"skip":"Zum Inhalt","nav":"Hauptnavigation","language":"English","menu":"Menü","loading":"Modell wird geladen …","failed":"Die Modellansicht ist hier nicht verfügbar. Das Fließbild finden Sie in PlantLife.","controls":"Ziehen oder die Pfeiltasten drehen die Ansicht. Pos1 zeigt die gesamte Anlage.","preview":"Modell erkunden","fit":"Gesamtansicht","mapError":"Die Karte ist nicht verfügbar. Öffnen Sie Mobility, um eine Fahrt zu erkunden.","footer":"Unabhängiges Engineering-Portfolio","repo":"Quellcode auf GitHub","repoUrl":"https://github.com/ArianBerisha/Riski"},
- "apps":{"plantlife.html":{"title":"PlantLife Intelligence","description":"Ein Wasserstofflabor anhand seiner Komponenten, Stoffpfade und simulierten Zustände erkunden."},"mobility.html":{"title":"Mobility Intelligence","description":"Einen Tag bewerten, eine Fahrt untersuchen und gespeicherte Schätzungen vergleichen."}},
- "pages":{"home":{"label":"Portfolio","intro":"Im Engineering-Portfolio von Arian Berisha werden Verfahrenstechnik und Risikomodelle zu Anwendungen, die sich selbst erkunden lassen.","sections":[{"id":"applications","preview":"plant","title":"PlantLife Intelligence","text":"Welchen Weg nimmt der Wasserstoff? Wählen Sie eine Komponente im Labor, verfolgen Sie ihren Anschluss im Fließbild und verändern Sie die Last im Zustandsmodell.","action":"Wasserstofflabor öffnen","href":"plantlife.html"},{"id":"mobility","preview":"route","title":"Mobility Intelligence","text":"Untersuchen Sie eine Fahrt Abschnitt für Abschnitt. Mobility bewertet die Strecke dort, wo passende Risikoraten vorliegen. Nicht bewertbare Abschnitte bleiben sichtbar.","action":"Fahrt erkunden","href":"mobility.html#journey"}]}}
+  "navigation": [
+    {
+      "label": "PlantLife",
+      "href": "plantlife.html"
+    },
+    {
+      "label": "Mobility",
+      "href": "mobility.html#journey"
+    }
+  ],
+  "ui": {
+    "skip": "Zum Inhalt",
+    "nav": "Hauptnavigation",
+    "language": "English",
+    "menu": "Menü",
+    "loading": "Modell wird geladen …",
+    "failed": "Die Modellansicht ist hier nicht verfügbar. Das Fließbild finden Sie in PlantLife.",
+    "controls": "Ziehen oder die Pfeiltasten drehen die Ansicht. Pos1 zeigt die gesamte Anlage.",
+    "preview": "Modell erkunden",
+    "fit": "Gesamtansicht",
+    "mapError": "Die Karte ist nicht verfügbar. Öffnen Sie Mobility, um eine Fahrt zu erkunden.",
+    "footer": "Unabhängiges Engineering-Portfolio",
+    "repo": "Quellcode auf GitHub",
+    "repoUrl": "https://github.com/ArianBerisha/Riski"
+  },
+  "apps": {
+    "plantlife.html": {
+      "title": "PlantLife Intelligence",
+      "description": "Ein Wasserstofflabor anhand seiner Komponenten, Stoffpfade und simulierten Zustände erkunden."
+    },
+    "mobility.html": {
+      "title": "Mobility Intelligence",
+      "description": "Einen Tag bewerten, eine Fahrt untersuchen und gespeicherte Schätzungen vergleichen."
+    }
+  },
+  "pages": {
+    "home": {
+      "label": "Portfolio",
+      "sections": [
+        {
+          "id": "applications",
+          "preview": "plant",
+          "title": "PlantLife Intelligence",
+          "text": "Welchen Weg nimmt der Wasserstoff? Wählen Sie eine Komponente im Labor, verfolgen Sie ihren Anschluss im Fließbild und verändern Sie die Last im Zustandsmodell.",
+          "action": "Wasserstofflabor öffnen",
+          "href": "plantlife.html"
+        },
+        {
+          "id": "mobility",
+          "preview": "route",
+          "title": "Mobility Intelligence",
+          "text": "Untersuchen Sie eine Fahrt Abschnitt für Abschnitt. Mobility bewertet die Strecke dort, wo passende Risikoraten vorliegen. Nicht bewertbare Abschnitte bleiben sichtbar.",
+          "action": "Fahrt erkunden",
+          "href": "mobility.html#journey"
+        }
+      ]
+    }
+  }
 }
