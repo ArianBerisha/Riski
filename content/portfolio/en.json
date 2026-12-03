@@ -1,6 +1,61 @@
+
 {
- "navigation":[{"label":"PlantLife","href":"plantlife.html"},{"label":"Mobility","href":"mobility.html#journey"}],
- "ui":{"skip":"Skip to content","nav":"Main navigation","language":"Deutsch","menu":"Menu","loading":"Loading the model…","failed":"The model view is unavailable here. Open PlantLife for the process diagram.","controls":"Drag to orbit. Use the arrow keys to rotate and Home to fit the installation.","preview":"Explore the model","fit":"Fit laboratory","mapError":"Map unavailable. Open Mobility to explore a journey.","footer":"Independent engineering portfolio","repo":"Source on GitHub","repoUrl":"https://github.com/ArianBerisha/Riski"},
- "apps":{"plantlife.html":{"title":"PlantLife Intelligence","description":"Explore a hydrogen laboratory through its equipment, process connections and simulated condition."},"mobility.html":{"title":"Mobility Intelligence","description":"Assess a day, explore a journey and revisit saved estimates."}},
- "pages":{"home":{"label":"Portfolio","intro":"Arian Berisha’s engineering portfolio connects process models, simulation and risk analysis in two working applications.","sections":[{"id":"applications","preview":"plant","title":"PlantLife Intelligence","text":"Follow hydrogen from the electrolyser to the fuel cell. Select a component, trace its connections and see how a change in load affects its simulated condition.","action":"Enter the laboratory","href":"plantlife.html"},{"id":"mobility","preview":"route","title":"Mobility Intelligence","text":"Explore a route section by section. Mobility matches travel exposure to compatible risk rates and identifies the distance it cannot assess.","action":"Explore a journey","href":"mobility.html#journey"}]}}
+  "navigation": [
+    {
+      "label": "PlantLife",
+      "href": "plantlife.html"
+    },
+    {
+      "label": "Mobility",
+      "href": "mobility.html#journey"
+    }
+  ],
+  "ui": {
+    "skip": "Skip to content",
+    "nav": "Main navigation",
+    "language": "Deutsch",
+    "menu": "Menu",
+    "loading": "Loading the model…",
+    "failed": "The model view is unavailable here. Open PlantLife for the process diagram.",
+    "controls": "Drag to orbit. Use the arrow keys to rotate and Home to fit the installation.",
+    "preview": "Explore the model",
+    "fit": "Fit laboratory",
+    "mapError": "Map unavailable. Open Mobility to explore a journey.",
+    "footer": "Independent engineering portfolio",
+    "repo": "Source on GitHub",
+    "repoUrl": "https://github.com/ArianBerisha/Riski"
+  },
+  "apps": {
+    "plantlife.html": {
+      "title": "PlantLife Intelligence",
+      "description": "Explore a hydrogen laboratory through its equipment, process connections and simulated condition."
+    },
+    "mobility.html": {
+      "title": "Mobility Intelligence",
+      "description": "Assess a day, explore a journey and revisit saved estimates."
+    }
+  },
+  "pages": {
+    "home": {
+      "label": "Portfolio",
+      "sections": [
+        {
+          "id": "applications",
+          "preview": "plant",
+          "title": "PlantLife Intelligence",
+          "text": "Follow hydrogen from the electrolyser to the fuel cell. Select a component, trace its connections and see how a change in load affects its simulated condition.",
+          "action": "Enter the laboratory",
+          "href": "plantlife.html"
+        },
+        {
+          "id": "mobility",
+          "preview": "route",
+          "title": "Mobility Intelligence",
+          "text": "Explore a route section by section. Mobility matches travel exposure to compatible risk rates and identifies the distance it cannot assess.",
+          "action": "Explore a journey",
+          "href": "mobility.html#journey"
+        }
+      ]
+    }
+  }
 }
